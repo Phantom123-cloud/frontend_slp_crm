@@ -70,7 +70,7 @@ export default function PresentationsListPage() {
       ),
     },
     {
-      title: t("trips.name"),
+      title: t("trips.tripName"),
       key: "trip",
       ...colSearch((r: any) => r.trip?.name || ""),
       render: (_: any, r: any) =>
