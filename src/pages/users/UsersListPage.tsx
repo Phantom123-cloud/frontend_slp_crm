@@ -47,7 +47,7 @@ export default function UsersListPage() {
 
   const { colSearch, colEnum } = useTableFilters();
 
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
