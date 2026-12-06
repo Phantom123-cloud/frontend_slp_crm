@@ -6,10 +6,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0',
-    port: 5173,
+    port: 1208,
     proxy: {
       '/api': {
-        target: 'http://localhost:3030',
+        target: 'http://localhost:3031',
         changeOrigin: true,
       },
     },
