@@ -60,10 +60,12 @@ export default function MainLayout() {
   const { user, refreshToken, logout } = useAuthStore();
   const { isDark, toggle: toggleTheme } = useThemeStore();
 
-  // Auto-collapse sidebar on mobile
+  // On desktop: screens.md is undefined on first render (isMobile=true),
+  // then becomes defined. Only collapse when genuinely on mobile.
+  const screensResolved = screens.md !== undefined;
   useEffect(() => {
-    if (isMobile) setCollapsed(true);
-  }, [isMobile]);
+    if (screensResolved && isMobile) setCollapsed(true);
+  }, [screensResolved, isMobile]);
 
   const handleLogout = async () => {
     try {
