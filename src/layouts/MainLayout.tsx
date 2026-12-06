@@ -43,8 +43,17 @@ export default function MainLayout() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem("sidebar_collapsed") === "true"
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      localStorage.setItem("sidebar_collapsed", String(!prev));
+      return !prev;
+    });
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
@@ -290,7 +299,7 @@ export default function MainLayout() {
             <Button
               type="text"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
+              onClick={toggleCollapsed}
             />
           )}
           <Space size={isMobile ? "small" : "middle"}>
