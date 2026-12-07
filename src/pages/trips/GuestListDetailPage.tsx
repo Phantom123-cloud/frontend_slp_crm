@@ -343,7 +343,8 @@ const GuestListDetailPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(50);
   const deleteFileRef = useRef<HTMLInputElement>(null);
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
-  const [sortByPres, setSortByPres] = useState(false);
+  const sortKey = `gl_sort_${glId}`;
+  const [sortByPres, setSortByPres] = useState(() => localStorage.getItem(`gl_sort_${glId}`) === '1');
 
   const load = useCallback(async (sorted?: boolean) => {
     if (!glId) return;
@@ -833,7 +834,7 @@ const GuestListDetailPage: React.FC = () => {
         <Button
           icon={<SortAscendingOutlined />}
           type={sortByPres ? "primary" : "default"}
-          onClick={() => setSortByPres((v) => !v)}
+          onClick={() => setSortByPres((v) => { const next = !v; localStorage.setItem(sortKey, next ? '1' : '0'); return next; })}
         >
           {sortByPres ? "Сортировано" : "Сортировать"}
         </Button>
