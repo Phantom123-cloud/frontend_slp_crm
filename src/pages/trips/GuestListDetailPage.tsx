@@ -94,6 +94,7 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
       passportCount: null,
       leftStatus: null,
       leftReason: null,
+      presentationNumber: null,
     });
   };
 
