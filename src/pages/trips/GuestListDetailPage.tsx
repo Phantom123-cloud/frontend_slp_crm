@@ -406,8 +406,9 @@ const GuestListDetailPage: React.FC = () => {
         message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
       }
       load();
-    } catch {
-      message.error("Ошибка при обновлении по файлу");
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || "Ошибка при обновлении по файлу";
+      message.error(typeof msg === "string" ? msg : JSON.stringify(msg));
     } finally {
       setUpdateFromFileLoading(false);
       if (updateFileRef.current) updateFileRef.current.value = "";
@@ -851,7 +852,7 @@ const GuestListDetailPage: React.FC = () => {
             <input
               ref={updateFileRef}
               type="file"
-              accept=".csv,.xlsx,.xls"
+              accept=".csv"
               style={{ display: "none" }}
               onChange={handleUpdateFromFile}
             />
