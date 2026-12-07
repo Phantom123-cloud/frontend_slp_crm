@@ -7,6 +7,7 @@ import {
   message,
   Alert,
   Descriptions,
+  Checkbox,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -36,10 +37,11 @@ export default function PresentationCrewModal({
   const [availableUsers, setAvailableUsers] = useState<any[]>([]);
   const [crew, setCrew] = useState<{ userId: string; role: string }[]>([]);
   const [validationError, setValidationError] = useState("");
+  const [includeBlocked, setIncludeBlocked] = useState(false);
 
   useEffect(() => {
     if (open) {
-      tripsApi.getAvailableUsers().then(({ data }) => setAvailableUsers(data));
+      tripsApi.getAvailableUsers(includeBlocked).then(({ data }) => setAvailableUsers(data));
       setCrew(
         currentCrew.map((c: any) => ({
           userId: c.userId || c.user?.id,
@@ -48,7 +50,7 @@ export default function PresentationCrewModal({
       );
       setValidationError("");
     }
-  }, [open, currentCrew]);
+  }, [open, currentCrew, includeBlocked]);
 
   const getCrewRoles = (crewList: { role: string }[]) => {
     const roles = crewList.map((m) => m.role);
@@ -205,14 +207,17 @@ export default function PresentationCrewModal({
         );
       })}
 
-      <Button
-        type="dashed"
-        onClick={addMember}
-        icon={<PlusOutlined />}
-        style={{ marginTop: 8 }}
-      >
-        {t("trips.addMember")}
-      </Button>
+      <Space style={{ marginTop: 8, display: "flex", justifyContent: "space-between" }}>
+        <Button type="dashed" onClick={addMember} icon={<PlusOutlined />}>
+          {t("trips.addMember")}
+        </Button>
+        <Checkbox
+          checked={includeBlocked}
+          onChange={(e) => setIncludeBlocked(e.target.checked)}
+        >
+          Показывать заблокированных
+        </Checkbox>
+      </Space>
     </Modal>
   );
 }
