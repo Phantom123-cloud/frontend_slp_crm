@@ -269,10 +269,10 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
             <Form.Item
               label="Презентация №"
               name="presentationNumber"
-              rules={[{ required: true, message: "Выберите презентацию" }]}
             >
               <Select
                 placeholder="Номер презентации"
+                allowClear
                 onChange={handlePresNumberChange}
               >
                 {datePresentations.map((p: any) => {
