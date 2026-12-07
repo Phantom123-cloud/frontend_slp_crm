@@ -275,11 +275,14 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
                 placeholder="Номер презентации"
                 onChange={handlePresNumberChange}
               >
-                {datePresentations.map((p: any) => (
-                  <Option key={p.number} value={p.number}>
-                    №{p.number} — {p.time} ({p.name})
-                  </Option>
-                ))}
+                {datePresentations.map((p: any) => {
+                  const venuePart = p.venue?.venueName || p.venue?.address || "";
+                  return (
+                    <Option key={p.number} value={p.number}>
+                      №{p.number} — {p.time}{venuePart ? ` (${venuePart})` : ""}
+                    </Option>
+                  );
+                })}
               </Select>
             </Form.Item>
           </Col>
