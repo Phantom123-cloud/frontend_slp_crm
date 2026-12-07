@@ -406,6 +406,19 @@ const GuestListDetailPage: React.FC = () => {
     }
   };
 
+  const downloadUpdateSample = () => {
+    const header = "ФИО;№купона;Телефон;Тел.2;Тел.3;Гости;Пары;Паспорт;Возраст;Вместо;ФИО Гостя;Тел.Гостя;Статус;Причина;Смс;Заметки;Презентация№;Время";
+    const row = "Иванов Иван Иванович;;+380991234567;;;2;1;0;35;;;;;;; ;;";
+    const content = [header, row].join("\n");
+    const blob = new Blob(["﻿" + content], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "пример_внести_файлом.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // ── Заголовок списка ─────────────────────────────────────────────────────
   const listTitle = useMemo(() => {
     if (!guestList) return "Список гостей";
@@ -812,13 +825,21 @@ const GuestListDetailPage: React.FC = () => {
             >
               Внести вручную
             </Button>
-            <Button
-              icon={<UploadOutlined />}
-              loading={updateFromFileLoading}
-              onClick={() => updateFileRef.current?.click()}
-            >
-              Внести файлом
-            </Button>
+            <Space.Compact direction="vertical" style={{ gap: 0 }}>
+              <Button
+                icon={<UploadOutlined />}
+                loading={updateFromFileLoading}
+                onClick={() => updateFileRef.current?.click()}
+              >
+                Внести файлом
+              </Button>
+              <Typography.Link
+                onClick={downloadUpdateSample}
+                style={{ fontSize: 12, textAlign: "center" }}
+              >
+                ↓ Скачать пример
+              </Typography.Link>
+            </Space.Compact>
             <input
               ref={updateFileRef}
               type="file"
