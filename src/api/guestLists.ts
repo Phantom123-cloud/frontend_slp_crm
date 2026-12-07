@@ -30,8 +30,8 @@ export const guestListsApi = {
     api.get(`/trips/${tripId}/guest-lists/logs`).then((r) => r.data),
 
   /** Детали одного списка с записями гостей */
-  getById: (id: string) =>
-    api.get(`/guest-lists/${id}`).then((r) => r.data),
+  getById: (id: string, sortBy?: string) =>
+    api.get(`/guest-lists/${id}`, { params: sortBy ? { sortBy } : undefined }).then((r) => r.data),
 
   /** Создать запись гостя вручную */
   createRecord: (guestListId: string, data: Record<string, any>) =>

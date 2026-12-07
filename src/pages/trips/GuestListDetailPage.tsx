@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo } from "react";
+﻿import React, { useState, useCallback, useRef, useMemo } from "react";
 import {
   Button,
   Table,
@@ -23,6 +23,7 @@ import {
   DeleteOutlined,
   SearchOutlined,
   PlusOutlined,
+  SortAscendingOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import { guestListsApi } from "../../api/guestLists";
@@ -307,19 +308,20 @@ const GuestListDetailPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(50);
   const deleteFileRef = useRef<HTMLInputElement>(null);
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
+  const [sortByPres, setSortByPres] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (sorted?: boolean) => {
     if (!glId) return;
     setLoading(true);
     try {
-      const data = await guestListsApi.getById(glId);
+      const data = await guestListsApi.getById(glId, sorted ? 'presNumber' : undefined);
       setGuestList(data);
     } finally {
       setLoading(false);
     }
   }, [glId]);
 
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { load(sortByPres); }, [load, sortByPres]);
 
   // ── Поиск по ФИО / телефону ──────────────────────────────────────────────
   const filteredGuests = useMemo(() => {
@@ -339,7 +341,7 @@ const GuestListDetailPage: React.FC = () => {
       await guestListsApi.updateRecord(glId!, editRecord.id, values);
       message.success("Сохранено");
       setEditRecord(null);
-      load();
+      load(sortByPres);
     } catch (e: any) {
       message.error(e?.response?.data?.message || "Ошибка сохранения");
       throw e;
@@ -352,7 +354,7 @@ const GuestListDetailPage: React.FC = () => {
       await guestListsApi.createRecord(glId!, values);
       message.success("Гость добавлен");
       setAddManualOpen(false);
-      load();
+      load(sortByPres);
     } catch (e: any) {
       message.error(e?.response?.data?.message || "Ошибка при добавлении");
       throw e;
@@ -364,7 +366,7 @@ const GuestListDetailPage: React.FC = () => {
     try {
       await guestListsApi.deleteRecord(glId!, recordId);
       message.success("Запись удалена");
-      load();
+      load(sortByPres);
     } catch {
       message.error("Ошибка удаления");
     }
@@ -378,7 +380,7 @@ const GuestListDetailPage: React.FC = () => {
     try {
       const result = await guestListsApi.deleteByFile(glId!, file);
       message.success(`Удалено ${result.deletedCount} из ${result.totalInFile} номеров`);
-      load();
+      load(sortByPres);
     } catch {
       message.error("Ошибка при удалении по файлу");
     } finally {
@@ -793,6 +795,13 @@ const GuestListDetailPage: React.FC = () => {
             Внести вручную
           </Button>
         )}
+        <Button
+          icon={<SortAscendingOutlined />}
+          type={sortByPres ? "primary" : "default"}
+          onClick={() => setSortByPres((v) => !v)}
+        >
+          {sortByPres ? "Сортировано" : "Сортировать"}
+        </Button>
         {canDelete && (
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             <Popconfirm
@@ -867,3 +876,4 @@ const GuestListDetailPage: React.FC = () => {
 };
 
 export default GuestListDetailPage;
+
