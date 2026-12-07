@@ -29,12 +29,8 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: localStorage.getItem("accessToken"),
   refreshToken: localStorage.getItem("refreshToken"),
-  user: localStorage.getItem("user")
-    ? JSON.parse(localStorage.getItem("user")!)
-    : null,
-  permissions: localStorage.getItem("permissions")
-    ? JSON.parse(localStorage.getItem("permissions")!)
-    : [],
+  user: (() => { try { return JSON.parse(localStorage.getItem("user") ?? "null"); } catch { return null; } })(),
+  permissions: (() => { try { return JSON.parse(localStorage.getItem("permissions") ?? "[]"); } catch { return []; } })(),
   isAuthenticated: !!localStorage.getItem("accessToken"),
 
   setAuth: (accessToken, refreshToken, user, permissions = []) => {
