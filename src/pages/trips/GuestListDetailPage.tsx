@@ -694,7 +694,6 @@ const GuestListDetailPage: React.FC = () => {
       key: "presentationNumber",
       width: 80,
       sorter: (a: any, b: any) => (a.presentationNumber ?? 99) - (b.presentationNumber ?? 99),
-      defaultSortOrder: "ascend" as const,
       render: (v: number | null) =>
         v ? <Tag color="blue">№{v}</Tag> : <Text type="secondary">—</Text>,
     },
