@@ -23,7 +23,6 @@ import {
   DeleteOutlined,
   SearchOutlined,
   PlusOutlined,
-  UploadOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import { guestListsApi } from "../../api/guestLists";
@@ -308,10 +307,6 @@ const GuestListDetailPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(50);
   const deleteFileRef = useRef<HTMLInputElement>(null);
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
-  const updateFileRef = useRef<HTMLInputElement>(null);
-  const [updateFromFileLoading, setUpdateFromFileLoading] = useState(false);
-  const [notFoundRecords, setNotFoundRecords] = useState<{ phone: string; fullName: string }[]>([]);
-  const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!glId) return;
@@ -390,42 +385,6 @@ const GuestListDetailPage: React.FC = () => {
       setDeleteByFileLoading(false);
       if (deleteFileRef.current) deleteFileRef.current.value = "";
     }
-  };
-
-  const handleUpdateFromFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUpdateFromFileLoading(true);
-    try {
-      const result = await guestListsApi.updateFromFile(glId!, file);
-      if (result.notFound?.length > 0) {
-        setNotFoundRecords(result.notFound);
-        setNotFoundModalOpen(true);
-        message.warning(`Обновлено ${result.updated} из ${result.totalInFile}. Не найдено: ${result.notFound.length}`);
-      } else {
-        message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
-      }
-      load();
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || "Ошибка при обновлении по файлу";
-      message.error(typeof msg === "string" ? msg : JSON.stringify(msg));
-    } finally {
-      setUpdateFromFileLoading(false);
-      if (updateFileRef.current) updateFileRef.current.value = "";
-    }
-  };
-
-  const downloadUpdateSample = () => {
-    const header = "ФИО;№купона;Телефон;Тел.2;Тел.3;Гости;Пары;Паспорт;Возраст;Вместо;ФИО Гостя;Тел.Гостя;Статус;Причина;Смс;Заметки;Презентация№;Время";
-    const row = "Иванов Иван Иванович;;+380991234567;;;2;1;0;35;;;;;;; ;;";
-    const content = [header, row].join("\n");
-    const blob = new Blob(["﻿" + content], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "пример_внести_файлом.csv";
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   // ── Заголовок списка ─────────────────────────────────────────────────────
@@ -826,37 +785,13 @@ const GuestListDetailPage: React.FC = () => {
           style={{ width: 300 }}
         />
         {canFill && (
-          <>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => setAddManualOpen(true)}
-            >
-              Внести вручную
-            </Button>
-            <Space.Compact direction="vertical" style={{ gap: 0 }}>
-              <Button
-                icon={<UploadOutlined />}
-                loading={updateFromFileLoading}
-                onClick={() => updateFileRef.current?.click()}
-              >
-                Внести файлом
-              </Button>
-              <Typography.Link
-                onClick={downloadUpdateSample}
-                style={{ fontSize: 12, textAlign: "center" }}
-              >
-                ↓ Скачать пример
-              </Typography.Link>
-            </Space.Compact>
-            <input
-              ref={updateFileRef}
-              type="file"
-              accept=".csv"
-              style={{ display: "none" }}
-              onChange={handleUpdateFromFile}
-            />
-          </>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => setAddManualOpen(true)}
+          >
+            Внести вручную
+          </Button>
         )}
         {canDelete && (
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
@@ -927,33 +862,6 @@ const GuestListDetailPage: React.FC = () => {
         />
       )}
 
-      {/* ── Модалка ненайденных по файлу ─────────────────────────────────── */}
-      <Modal
-        title={`Не найдено в списке: ${notFoundRecords.length} записей`}
-        open={notFoundModalOpen}
-        onCancel={() => setNotFoundModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setNotFoundModalOpen(false)}>
-            Закрыть
-          </Button>,
-        ]}
-        width={520}
-      >
-        <Typography.Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
-          Следующие номера из файла не найдены в этом списке гостей:
-        </Typography.Text>
-        <div style={{ maxHeight: 400, overflowY: "auto" }}>
-          <Table
-            size="small"
-            pagination={false}
-            dataSource={notFoundRecords.map((r, i) => ({ ...r, key: i }))}
-            columns={[
-              { title: "ФИО", dataIndex: "fullName", ellipsis: true },
-              { title: "Телефон", dataIndex: "phone", width: 160 },
-            ]}
-          />
-        </div>
-      </Modal>
     </div>
   );
 };

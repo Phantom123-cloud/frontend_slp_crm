@@ -60,9 +60,10 @@ export const guestListsApi = {
   updateFromFile: (guestListId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
-    // НЕ задаём Content-Type вручную — axios сам проставит multipart с boundary
     return api
-      .post(`/guest-lists/${guestListId}/update-from-file`, form)
+      .post(`/guest-lists/${guestListId}/update-from-file`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
       .then((r) => r.data);
   },
 };

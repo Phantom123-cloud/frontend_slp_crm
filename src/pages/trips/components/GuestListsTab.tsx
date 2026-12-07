@@ -122,6 +122,43 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
   const [deleteByFileRowId, setDeleteByFileRowId] = useState<string | null>(null);
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
 
+  // Внести из файла из таблицы списков
+  const updateFromFileRef = useRef<HTMLInputElement>(null);
+  const [updateFromFileRowId, setUpdateFromFileRowId] = useState<string | null>(null);
+  const [updateFromFileLoading, setUpdateFromFileLoading] = useState(false);
+  const [notFoundRecords, setNotFoundRecords] = useState<{ phone: string; fullName: string }[]>([]);
+  const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
+
+  const downloadUpdateSample = () => {
+    const header = "ФИО;№купона;Телефон;Тел.2;Тел.3;Гости;Пары;Паспорт;Возраст;Вместо;ФИО Гостя;Тел.Гостя;Статус;Причина;Смс;Заметки;Презентация№;Время";
+    const row = "Иванов Иван Иванович;;+380991234567;;;2;1;0;35;;;;;;; ;;";
+    downloadTextFile([header, row].join("\n"), "пример_внести_файлом.csv");
+  };
+
+  const handleUpdateFromFileRow = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !updateFromFileRowId) return;
+    setUpdateFromFileLoading(true);
+    try {
+      const result = await guestListsApi.updateFromFile(updateFromFileRowId, file);
+      if (result.notFound?.length > 0) {
+        setNotFoundRecords(result.notFound);
+        setNotFoundModalOpen(true);
+        message.warning(`Обновлено ${result.updated} из ${result.totalInFile}. Не найдено: ${result.notFound.length}`);
+      } else {
+        message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
+      }
+      loadAll();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || "Ошибка при обновлении по файлу";
+      message.error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    } finally {
+      setUpdateFromFileLoading(false);
+      setUpdateFromFileRowId(null);
+      if (updateFromFileRef.current) updateFromFileRef.current.value = "";
+    }
+  };
+
   const handleDeleteByFileRow = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !deleteByFileRowId) return;
@@ -293,7 +330,7 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
     {
       title: "",
       key: "actions",
-      width: 185,
+      width: 280,
       render: (_: any, r: any) => (
         <Space size={4}>
           <Dropdown
@@ -317,6 +354,31 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
           >
             <Button size="small" icon={<DownloadOutlined />} />
           </Dropdown>
+          {canCreate && (
+            <Popconfirm
+              title="Внести данные из файла"
+              description={
+                <span>
+                  Загрузите CSV с данными гостей.{" "}
+                  <Typography.Link onClick={downloadUpdateSample}>Скачать пример</Typography.Link>
+                </span>
+              }
+              okText="Выбрать файл"
+              cancelText="Отмена"
+              onConfirm={() => {
+                setUpdateFromFileRowId(r.id);
+                updateFromFileRef.current?.click();
+              }}
+            >
+              <Button
+                size="small"
+                icon={<UploadOutlined />}
+                loading={updateFromFileLoading && updateFromFileRowId === r.id}
+              >
+                Внести файлом
+              </Button>
+            </Popconfirm>
+          )}
           {canDelete && (
             <Popconfirm
               title="Удаление по файлу"
@@ -367,8 +429,8 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
       key: "action",
       width: 140,
       render: (v: string) => (
-        <Tag color={v === "IMPORT" ? "blue" : "orange"}>
-          {v === "IMPORT" ? "Импорт" : "Удаление по файлу"}
+        <Tag color={v === "IMPORT" ? "blue" : v === "UPDATE_FROM_FILE" ? "green" : "orange"}>
+          {v === "IMPORT" ? "Импорт" : v === "UPDATE_FROM_FILE" ? "Обновление по файлу" : "Удаление по файлу"}
         </Tag>
       ),
     },
@@ -436,13 +498,20 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <>
-      {/* Скрытый input для удаления по файлу из таблицы списков */}
+      {/* Скрытые inputs для файловых операций */}
       <input
         ref={deleteByFileRef}
         type="file"
         accept=".txt,.csv"
         style={{ display: "none" }}
         onChange={handleDeleteByFileRow}
+      />
+      <input
+        ref={updateFromFileRef}
+        type="file"
+        accept=".csv"
+        style={{ display: "none" }}
+        onChange={handleUpdateFromFileRow}
       />
       <Tabs
         activeKey={activeSubTab}
@@ -498,6 +567,32 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
           },
         ].filter(Boolean) as any[]}
       />
+
+      {/* ── Модалка ненайденных по файлу ────────────────────────────────── */}
+      <Modal
+        title={`Не найдено в списке: ${notFoundRecords.length} записей`}
+        open={notFoundModalOpen}
+        onCancel={() => setNotFoundModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setNotFoundModalOpen(false)}>Закрыть</Button>,
+        ]}
+        width={520}
+      >
+        <Typography.Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+          Следующие номера из файла не найдены в этом списке гостей:
+        </Typography.Text>
+        <Table
+          size="small"
+          dataSource={notFoundRecords}
+          rowKey="phone"
+          pagination={false}
+          scroll={{ y: 400 }}
+          columns={[
+            { title: "ФИО", dataIndex: "fullName", key: "fullName" },
+            { title: "Телефон", dataIndex: "phone", key: "phone", width: 150 },
+          ]}
+        />
+      </Modal>
 
       {/* ── Модалка импорта ─────────────────────────────────────────────── */}
       <Modal
