@@ -85,6 +85,18 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
     }
   };
 
+  const hasFillData = record.guestsCount !== null && record.guestsCount !== undefined;
+
+  const handleResetFill = () => {
+    form.setFieldsValue({
+      guestsCount: null,
+      pairsCount: null,
+      passportCount: null,
+      leftStatus: null,
+      leftReason: null,
+    });
+  };
+
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
@@ -104,11 +116,27 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
       onCancel={onClose}
       width={700}
       footer={
-        <Space>
-          <Button onClick={onClose}>Отмена</Button>
-          <Button type="primary" loading={saving} onClick={handleSave}>
-            Сохранить
-          </Button>
+        <Space style={{ width: "100%", justifyContent: "space-between" }}>
+          {!isNew && hasFillData ? (
+            <Popconfirm
+              title="Сбросить явку?"
+              description="Гость будет убран из списка пришедших. Данные Гостей, Пар, Паспортов, Статуса и Причины будут очищены."
+              okText="Сбросить"
+              okType="danger"
+              cancelText="Отмена"
+              onConfirm={handleResetFill}
+            >
+              <Button danger>Сбросить явку</Button>
+            </Popconfirm>
+          ) : (
+            <span />
+          )}
+          <Space>
+            <Button onClick={onClose}>Отмена</Button>
+            <Button type="primary" loading={saving} onClick={handleSave}>
+              Сохранить
+            </Button>
+          </Space>
         </Space>
       }
     >
