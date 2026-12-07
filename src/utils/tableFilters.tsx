@@ -30,7 +30,7 @@ export function useTableFilters() {
     placeholder?: string,
   ): Pick<
     ColumnType<T>,
-    "filterDropdown" | "filterIcon" | "onFilter" | "onFilterDropdownOpenChange"
+    "filterDropdown" | "filterIcon" | "onFilter" | "filterDropdownProps"
   > {
     return {
       filterDropdown: ({
@@ -90,8 +90,10 @@ export function useTableFilters() {
           .toString()
           .toLowerCase()
           .includes((value as string).toLowerCase()),
-      onFilterDropdownOpenChange: (visible) => {
-        if (visible) setTimeout(() => searchInput.current?.select(), 100);
+      filterDropdownProps: {
+        onOpenChange: (visible: boolean) => {
+          if (visible) setTimeout(() => searchInput.current?.select(), 100);
+        },
       },
     };
   }
