@@ -41,7 +41,7 @@ export default function PresentationCrewModal({
 
   useEffect(() => {
     if (open) {
-      tripsApi.getAvailableUsers(includeBlocked).then(({ data }) => setAvailableUsers(data));
+      tripsApi.getAvailableUsers().then(({ data }) => setAvailableUsers(data));
       setCrew(
         currentCrew.map((c: any) => ({
           userId: c.userId || c.user?.id,
@@ -49,8 +49,9 @@ export default function PresentationCrewModal({
         })),
       );
       setValidationError("");
+      setIncludeBlocked(false);
     }
-  }, [open, currentCrew, includeBlocked]);
+  }, [open, currentCrew]);
 
   const getCrewRoles = (crewList: { role: string }[]) => {
     const roles = crewList.map((m) => m.role);
@@ -193,7 +194,8 @@ export default function PresentationCrewModal({
               options={availableUsers
                 .filter(
                   (u) =>
-                    !selectedUserIds.includes(u.id) || u.id === member.userId,
+                    (u.id === member.userId) ||
+                    ((!selectedUserIds.includes(u.id)) && (includeBlocked || u.isActive)),
                 )
                 .map((u) => ({ value: u.id, label: getUserLabel(u) }))}
             />

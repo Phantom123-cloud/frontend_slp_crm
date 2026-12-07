@@ -19,8 +19,7 @@ export const tripsApi = {
     api.patch(`/trips/${tripId}/coordinator`, { coordinatorId }),
 
   // Available users for crew selection
-  getAvailableUsers: (includeBlocked = false) =>
-    api.get(`/trips/available-users${includeBlocked ? "?includeBlocked=true" : ""}`),
+  getAvailableUsers: () => api.get("/trips/available-users"),
 
   // Presentations under trip
   getPresentations: (tripId: string) =>

@@ -30,7 +30,7 @@ export default function CrewModal({
 
   useEffect(() => {
     if (open) {
-      tripsApi.getAvailableUsers(includeBlocked).then(({ data }) => setAvailableUsers(data));
+      tripsApi.getAvailableUsers().then(({ data }) => setAvailableUsers(data));
       setCrew(
         currentCrew.map((c: any) => ({
           userId: c.userId || c.user?.id,
@@ -38,8 +38,9 @@ export default function CrewModal({
         })),
       );
       setValidationError("");
+      setIncludeBlocked(false);
     }
-  }, [open, currentCrew, includeBlocked]);
+  }, [open, currentCrew]);
 
   // === Validation logic ===
   const getCrewRoles = (crewList: { role: string }[]) => {
@@ -199,7 +200,8 @@ export default function CrewModal({
               options={availableUsers
                 .filter(
                   (u) =>
-                    !selectedUserIds.includes(u.id) || u.id === member.userId,
+                    (u.id === member.userId) ||
+                    ((!selectedUserIds.includes(u.id)) && (includeBlocked || u.isActive)),
                 )
                 .map((u) => ({ value: u.id, label: getUserLabel(u) }))}
             />
