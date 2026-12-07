@@ -310,6 +310,8 @@ const GuestListDetailPage: React.FC = () => {
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
   const updateFileRef = useRef<HTMLInputElement>(null);
   const [updateFromFileLoading, setUpdateFromFileLoading] = useState(false);
+  const [notFoundRecords, setNotFoundRecords] = useState<{ phone: string; fullName: string }[]>([]);
+  const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!glId) return;
@@ -396,7 +398,13 @@ const GuestListDetailPage: React.FC = () => {
     setUpdateFromFileLoading(true);
     try {
       const result = await guestListsApi.updateFromFile(glId!, file);
-      message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
+      if (result.notFound?.length > 0) {
+        setNotFoundRecords(result.notFound);
+        setNotFoundModalOpen(true);
+        message.warning(`Обновлено ${result.updated} из ${result.totalInFile}. Не найдено: ${result.notFound.length}`);
+      } else {
+        message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
+      }
       load();
     } catch {
       message.error("Ошибка при обновлении по файлу");
@@ -917,6 +925,34 @@ const GuestListDetailPage: React.FC = () => {
           onClose={() => setAddManualOpen(false)}
         />
       )}
+
+      {/* ── Модалка ненайденных по файлу ─────────────────────────────────── */}
+      <Modal
+        title={`Не найдено в списке: ${notFoundRecords.length} записей`}
+        open={notFoundModalOpen}
+        onCancel={() => setNotFoundModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setNotFoundModalOpen(false)}>
+            Закрыть
+          </Button>,
+        ]}
+        width={520}
+      >
+        <Typography.Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+          Следующие номера из файла не найдены в этом списке гостей:
+        </Typography.Text>
+        <div style={{ maxHeight: 400, overflowY: "auto" }}>
+          <Table
+            size="small"
+            pagination={false}
+            dataSource={notFoundRecords.map((r, i) => ({ ...r, key: i }))}
+            columns={[
+              { title: "ФИО", dataIndex: "fullName", ellipsis: true },
+              { title: "Телефон", dataIndex: "phone", width: 160 },
+            ]}
+          />
+        </div>
+      </Modal>
     </div>
   );
 };
