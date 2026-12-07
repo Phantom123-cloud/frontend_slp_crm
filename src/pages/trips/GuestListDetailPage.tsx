@@ -376,18 +376,15 @@ const GuestListDetailPage: React.FC = () => {
   const handleSaveRecord = async (values: any) => {
     try {
       const updated = await guestListsApi.updateRecord(glId!, editRecord.id, values);
+      const recordId = editRecord.id;
       message.success("Сохранено");
       setEditRecord(null);
-      if (sortByPres) {
-        // Sort ON → reload to reposition guests
-        load(true);
-      } else {
-        // Sort OFF → patch record in-place, no scroll reset
-        setGuestList((prev: any) => prev ? {
-          ...prev,
-          guests: prev.guests.map((g: any) => g.id === editRecord.id ? { ...g, ...updated } : g),
-        } : prev);
-      }
+      // Always patch in-place — no scroll reset, no position change.
+      // Sort re-applies only when the user toggles the button or reloads.
+      setGuestList((prev: any) => prev ? {
+        ...prev,
+        guests: prev.guests.map((g: any) => g.id === recordId ? { ...g, ...updated } : g),
+      } : prev);
     } catch (e: any) {
       message.error(e?.response?.data?.message || "Ошибка сохранения");
       throw e;
