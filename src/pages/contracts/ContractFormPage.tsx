@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Form,
@@ -99,7 +99,6 @@ export default function ContractFormPage() {
   // Товары договора
   const [warehouseStock, setWarehouseStock] = useState<any[]>([]);
   const [contractItems, setContractItems] = useState<{ productId: string; quantity: number; type: 'SALE' | 'GIFT' }[]>([]);
-  const [itemsError, setItemsError] = useState(false);
   // Ключ для ремаунта Select — позволяет выбирать один товар несколько раз (продажа + подарок)
   const [productSelectKey, setProductSelectKey] = useState(0);
 
@@ -281,12 +280,6 @@ export default function ContractFormPage() {
       return;
     }
 
-    // Проверяем наличие товара
-    if (contractItems.length === 0) {
-      setItemsError(true);
-      return;
-    }
-    setItemsError(false);
 
     // Авансы не должны превышать сумму договора
     const total = Number(values.totalAmount) || 0;
@@ -411,8 +404,6 @@ export default function ContractFormPage() {
         layout="vertical"
         onFinish={handleSubmit}
         onFinishFailed={() => {
-          // Показываем ошибку товара даже если другие поля тоже не прошли валидацию
-          if (contractItems.length === 0) setItemsError(true);
         }}
       >
 
@@ -909,9 +900,6 @@ export default function ContractFormPage() {
               }}
             />
           </Space>
-          {itemsError && (
-            <div style={{ color: "#ff4d4f", marginTop: 4 }}>Добавьте хотя бы один товар</div>
-          )}
           {warehouseStock.length === 0 && (
             <div style={{ color: "#888", fontSize: 12, marginTop: 8 }}>Склад выезда пуст или недоступен</div>
           )}
