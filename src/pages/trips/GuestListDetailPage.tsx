@@ -23,6 +23,7 @@ import {
   DeleteOutlined,
   SearchOutlined,
   PlusOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import { guestListsApi } from "../../api/guestLists";
@@ -307,6 +308,8 @@ const GuestListDetailPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(50);
   const deleteFileRef = useRef<HTMLInputElement>(null);
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
+  const updateFileRef = useRef<HTMLInputElement>(null);
+  const [updateFromFileLoading, setUpdateFromFileLoading] = useState(false);
 
   const load = useCallback(async () => {
     if (!glId) return;
@@ -384,6 +387,22 @@ const GuestListDetailPage: React.FC = () => {
     } finally {
       setDeleteByFileLoading(false);
       if (deleteFileRef.current) deleteFileRef.current.value = "";
+    }
+  };
+
+  const handleUpdateFromFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUpdateFromFileLoading(true);
+    try {
+      const result = await guestListsApi.updateFromFile(glId!, file);
+      message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
+      load();
+    } catch {
+      message.error("Ошибка при обновлении по файлу");
+    } finally {
+      setUpdateFromFileLoading(false);
+      if (updateFileRef.current) updateFileRef.current.value = "";
     }
   };
 
@@ -785,13 +804,29 @@ const GuestListDetailPage: React.FC = () => {
           style={{ width: 300 }}
         />
         {canFill && (
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setAddManualOpen(true)}
-          >
-            Внести вручную
-          </Button>
+          <>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setAddManualOpen(true)}
+            >
+              Внести вручную
+            </Button>
+            <Button
+              icon={<UploadOutlined />}
+              loading={updateFromFileLoading}
+              onClick={() => updateFileRef.current?.click()}
+            >
+              Внести файлом
+            </Button>
+            <input
+              ref={updateFileRef}
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              style={{ display: "none" }}
+              onChange={handleUpdateFromFile}
+            />
+          </>
         )}
         {canDelete && (
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>

@@ -55,4 +55,15 @@ export const guestListsApi = {
       })
       .then((r) => r.data);
   },
+
+  /** Обновить данные гостей из файла (явка) */
+  updateFromFile: (guestListId: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post(`/guest-lists/${guestListId}/update-from-file`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data);
+  },
 };
