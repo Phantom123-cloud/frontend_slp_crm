@@ -100,6 +100,8 @@ const EditModal: React.FC<EditModalProps> = ({ record, isNew, datePresentations,
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      // Ant Design Select возвращает undefined при очистке — нормализуем в null
+      values.presentationNumber = values.presentationNumber ?? null;
       setSaving(true);
       await onSave(values);
     } catch {
