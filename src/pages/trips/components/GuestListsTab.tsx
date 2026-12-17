@@ -708,6 +708,17 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
               >
                 Скачать пример
               </Button>
+              <Button
+                type="link"
+                size="small"
+                icon={<DownloadOutlined />}
+                style={{ padding: 0 }}
+                onClick={() => {
+                  downloadTextFile(GUEST_HEADERS.join(";"), "полная_шапка_импорта.csv");
+                }}
+              >
+                Скачать полную шапку
+              </Button>
             </div>
             <Upload
               beforeUpload={(file) => {
