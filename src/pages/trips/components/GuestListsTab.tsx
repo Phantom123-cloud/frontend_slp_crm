@@ -43,7 +43,9 @@ const { Option } = Select;
 
 /** Скачивает строку как текстовый файл */
 function downloadTextFile(content: string, filename: string) {
-  const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF" + content], {
+    type: "text/csv;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -54,20 +56,43 @@ function downloadTextFile(content: string, filename: string) {
 
 /** Заголовки и маппинг полей гостя */
 const GUEST_HEADERS = [
-  "ФИО", "№ купона", "Телефон", "Тел. 2", "Тел. 3",
-  "Гости", "Пары", "Паспорт", "Возраст", "Вместо",
-  "ФИО Гостя", "Тел. Гостя", "Статус", "Причина", "Заметки",
-  "През. №", "Время",
+  "ФИО",
+  "№ купона",
+  "Телефон",
+  "Тел. 2",
+  "Тел. 3",
+  "Гости",
+  "Пары",
+  "Паспорт",
+  "Возраст",
+  "Вместо",
+  "ФИО Гостя",
+  "Тел. Гостя",
+  "Статус",
+  "Причина",
+  "Заметки",
+  "През. №",
+  "Время",
 ];
 function guestToRow(g: any): (string | number)[] {
   return [
-    g.fullName ?? "", g.couponNumber ?? "", g.phone ?? "",
-    g.phone2 ?? "", g.phone3 ?? "",
-    g.guestsCount ?? "", g.pairsCount ?? "", g.passportCount ?? "",
-    g.age ?? "", g.insteadOf ?? "",
-    g.guestFullName ?? "", g.guestPhone ?? "",
-    g.leftStatus ?? "", g.leftReason ?? "", g.notes ?? "",
-    g.presentationNumber ?? "", g.time ?? "",
+    g.fullName ?? "",
+    g.couponNumber ?? "",
+    g.phone ?? "",
+    g.phone2 ?? "",
+    g.phone3 ?? "",
+    g.guestsCount ?? "",
+    g.pairsCount ?? "",
+    g.passportCount ?? "",
+    g.age ?? "",
+    g.insteadOf ?? "",
+    g.guestFullName ?? "",
+    g.guestPhone ?? "",
+    g.leftStatus ?? "",
+    g.leftReason ?? "",
+    g.notes ?? "",
+    g.presentationNumber ?? "",
+    g.time ?? "",
   ];
 }
 
@@ -76,7 +101,9 @@ function downloadExcel(guests: any[], baseName: string) {
   const data = [GUEST_HEADERS, ...guests.map(guestToRow)];
   const ws = XLSX.utils.aoa_to_sheet(data);
   // Ширина колонок
-  ws["!cols"] = [20,12,14,12,12,7,7,8,7,10,20,14,10,16,20,8,8].map((w) => ({ wch: w }));
+  ws["!cols"] = [
+    20, 12, 14, 12, 12, 7, 7, 8, 7, 10, 20, 14, 10, 16, 20, 8, 8,
+  ].map((w) => ({ wch: w }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Гости");
   XLSX.writeFile(wb, `${baseName}.xlsx`);
@@ -109,7 +136,10 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
 
   const canCreate = usePermission("guest_lists.create");
   const canDelete = usePermission("guest_lists.delete");
-  const canViewHistory = useAnyPermission(["guest_lists.view-all", "guest_lists.view-person"]);
+  const canViewHistory = useAnyPermission([
+    "guest_lists.view-all",
+    "guest_lists.view-person",
+  ]);
 
   // ── Состояние ────────────────────────────────────────────────────────────
   const [activeSubTab, setActiveSubTab] = useState("all");
@@ -119,38 +149,47 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
 
   // Удаление по файлу из таблицы списков
   const deleteByFileRef = useRef<HTMLInputElement>(null);
-  const [deleteByFileRowId, setDeleteByFileRowId] = useState<string | null>(null);
+  const [deleteByFileRowId, setDeleteByFileRowId] = useState<string | null>(
+    null,
+  );
   const [deleteByFileLoading, setDeleteByFileLoading] = useState(false);
 
   // Внести из файла из таблицы списков
   const updateFromFileRef = useRef<HTMLInputElement>(null);
-  const [updateFromFileRowId, setUpdateFromFileRowId] = useState<string | null>(null);
+  const [updateFromFileRowId, setUpdateFromFileRowId] = useState<string | null>(
+    null,
+  );
   const [updateFromFileLoading, setUpdateFromFileLoading] = useState(false);
-  const [notFoundRecords, setNotFoundRecords] = useState<{ phone: string; fullName: string }[]>([]);
-  const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
 
   const downloadUpdateSample = () => {
-    const header = "ФИО;№купона;Телефон;Тел.2;Тел.3;Гости;Пары;Паспорт;Возраст;Вместо;ФИО Гостя;Тел.Гостя;Статус;Причина;Смс;Заметки;Презентация№;Время";
+    const header =
+      "ФИО;№купона;Телефон;Тел.2;Тел.3;Гости;Пары;Паспорт;Возраст;Вместо;ФИО Гостя;Тел.Гостя;Статус;Причина;Смс;Заметки;Презентация№;Время";
     const row = "Иванов Иван Иванович;;+380991234567;;;2;1;0;35;;;;;;; ;;";
     downloadTextFile([header, row].join("\n"), "пример_внести_файлом.csv");
   };
 
-  const handleUpdateFromFileRow = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpdateFromFileRow = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file || !updateFromFileRowId) return;
     setUpdateFromFileLoading(true);
     try {
-      const result = await guestListsApi.updateFromFile(updateFromFileRowId, file);
-      if (result.notFound?.length > 0) {
-        setNotFoundRecords(result.notFound);
-        setNotFoundModalOpen(true);
-        message.warning(`Обновлено ${result.updated} из ${result.totalInFile}. Не найдено: ${result.notFound.length}`);
-      } else {
-        message.success(`Обновлено ${result.updated} из ${result.totalInFile} записей`);
-      }
+      const result = await guestListsApi.updateFromFile(
+        updateFromFileRowId,
+        file,
+      );
+      const parts: string[] = [];
+      if (result.updated > 0) parts.push(`обновлено ${result.updated}`);
+      if (result.created > 0) parts.push(`добавлено ${result.created}`);
+      const summary = parts.length > 0 ? parts.join(", ") : "изменений нет";
+      message.success(`Файл обработан: ${summary} (всего в файле: ${result.totalInFile})`);
       loadAll();
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || "Ошибка при обновлении по файлу";
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Ошибка при обновлении по файлу";
       message.error(typeof msg === "string" ? msg : JSON.stringify(msg));
     } finally {
       setUpdateFromFileLoading(false);
@@ -159,13 +198,17 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
     }
   };
 
-  const handleDeleteByFileRow = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDeleteByFileRow = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file || !deleteByFileRowId) return;
     setDeleteByFileLoading(true);
     try {
       const result = await guestListsApi.deleteByFile(deleteByFileRowId, file);
-      message.success(`Удалено ${result.deletedCount} из ${result.totalInFile} номеров`);
+      message.success(
+        `Удалено ${result.deletedCount} из ${result.totalInFile} номеров`,
+      );
       loadAll();
     } catch {
       message.error("Ошибка при удалении по файлу");
@@ -200,7 +243,9 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
     }
   }, [tripId]);
 
-  React.useEffect(() => { loadAll(); }, [loadAll]);
+  React.useEffect(() => {
+    loadAll();
+  }, [loadAll]);
 
   const loadDates = useCallback(async () => {
     setDatesLoading(true);
@@ -232,8 +277,11 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
     try {
       const result = await guestListsApi.import(tripId, importFile, importDate);
       setImportResult(result);
-      const dupMsg = result.duplicatesCount > 0 ? `, дублей: ${result.duplicatesCount}` : "";
-      message.success(`Импортировано: ${result.importedCount}, отклонено: ${result.failedCount}${dupMsg}`);
+      const dupMsg =
+        result.duplicatesCount > 0 ? `, дублей: ${result.duplicatesCount}` : "";
+      message.success(
+        `Импортировано: ${result.importedCount}, отклонено: ${result.failedCount}${dupMsg}`,
+      );
       loadAll();
     } catch (e: any) {
       message.error(e?.response?.data?.message || "Ошибка импорта");
@@ -269,7 +317,9 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
       const detail = await guestListsApi.getById(r.id);
       const guests: any[] = detail.guests ?? [];
       const rows = guests.map((g: any) =>
-        guestToRow(g).map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")
+        guestToRow(g)
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(";"),
       );
       const csv = [GUEST_HEADERS.join(";"), ...rows].join("\n");
       downloadTextFile(csv, `${getBaseName(r)}.csv`);
@@ -360,7 +410,9 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
               description={
                 <span>
                   Загрузите CSV с данными гостей.{" "}
-                  <Typography.Link onClick={downloadUpdateSample}>Скачать пример</Typography.Link>
+                  <Typography.Link onClick={downloadUpdateSample}>
+                    Скачать пример
+                  </Typography.Link>
                 </span>
               }
               okText="Выбрать файл"
@@ -429,8 +481,20 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
       key: "action",
       width: 140,
       render: (v: string) => (
-        <Tag color={v === "IMPORT" ? "blue" : v === "UPDATE_FROM_FILE" ? "green" : "orange"}>
-          {v === "IMPORT" ? "Импорт" : v === "UPDATE_FROM_FILE" ? "Обновление по файлу" : "Удаление по файлу"}
+        <Tag
+          color={
+            v === "IMPORT"
+              ? "blue"
+              : v === "UPDATE_FROM_FILE"
+                ? "green"
+                : "orange"
+          }
+        >
+          {v === "IMPORT"
+            ? "Импорт"
+            : v === "UPDATE_FROM_FILE"
+              ? "Обновление по файлу"
+              : "Удаление по файлу"}
         </Tag>
       ),
     },
@@ -478,7 +542,9 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
           <Button
             type="link"
             style={{ padding: 0 }}
-            onClick={() => navigate(`/trips/${tripId}/guest-lists/${r.guestList.id}`)}
+            onClick={() =>
+              navigate(`/trips/${tripId}/guest-lists/${r.guestList.id}`)
+            }
           >
             {r.guestList.fileName}
           </Button>
@@ -517,7 +583,8 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
         activeKey={activeSubTab}
         onChange={setActiveSubTab}
         tabBarExtraContent={
-          activeSubTab !== "history" && canCreate && (
+          activeSubTab !== "history" &&
+          canCreate && (
             <Button
               type="primary"
               icon={<ImportOutlined />}
@@ -527,72 +594,48 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
             </Button>
           )
         }
-        items={[
-          {
-            key: "all",
-            label: "Списки",
-            children: (
-              <Table
-        scroll={{ x: "max-content" }}
-                columns={listsColumns}
-                dataSource={guestLists}
-                rowKey="id"
-                loading={loading}
-                size="small"
-                pagination={{ pageSize: 20, showSizeChanger: false }}
-                locale={{ emptyText: "Нет списков гостей" }}
-              />
-            ),
-          },
-          canViewHistory && {
-            key: "history",
-            label: (
-              <Space>
-                <HistoryOutlined />
-                История
-              </Space>
-            ),
-            children: (
-              <Table
-        scroll={{ x: "max-content" }}
-                columns={logsColumns}
-                dataSource={logs}
-                rowKey="id"
-                loading={loading}
-                size="small"
-                pagination={{ pageSize: 20, showSizeChanger: false }}
-                locale={{ emptyText: "История пуста" }}
-              />
-            ),
-          },
-        ].filter(Boolean) as any[]}
+        items={
+          [
+            {
+              key: "all",
+              label: "Списки",
+              children: (
+                <Table
+                  scroll={{ x: "max-content" }}
+                  columns={listsColumns}
+                  dataSource={guestLists}
+                  rowKey="id"
+                  loading={loading}
+                  size="small"
+                  pagination={{ pageSize: 20, showSizeChanger: false }}
+                  locale={{ emptyText: "Нет списков гостей" }}
+                />
+              ),
+            },
+            canViewHistory && {
+              key: "history",
+              label: (
+                <Space>
+                  <HistoryOutlined />
+                  История
+                </Space>
+              ),
+              children: (
+                <Table
+                  scroll={{ x: "max-content" }}
+                  columns={logsColumns}
+                  dataSource={logs}
+                  rowKey="id"
+                  loading={loading}
+                  size="small"
+                  pagination={{ pageSize: 20, showSizeChanger: false }}
+                  locale={{ emptyText: "История пуста" }}
+                />
+              ),
+            },
+          ].filter(Boolean) as any[]
+        }
       />
-
-      {/* ── Модалка ненайденных по файлу ────────────────────────────────── */}
-      <Modal
-        title={`Не найдено в списке: ${notFoundRecords.length} записей`}
-        open={notFoundModalOpen}
-        onCancel={() => setNotFoundModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setNotFoundModalOpen(false)}>Закрыть</Button>,
-        ]}
-        width={520}
-      >
-        <Typography.Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
-          Следующие номера из файла не найдены в этом списке гостей:
-        </Typography.Text>
-        <Table
-          size="small"
-          dataSource={notFoundRecords}
-          rowKey="phone"
-          pagination={false}
-          scroll={{ y: 400 }}
-          columns={[
-            { title: "ФИО", dataIndex: "fullName", key: "fullName" },
-            { title: "Телефон", dataIndex: "phone", key: "phone", width: 150 },
-          ]}
-        />
-      </Modal>
 
       {/* ── Модалка импорта ─────────────────────────────────────────────── */}
       <Modal
@@ -603,7 +646,10 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
           importResult ? (
             <Space>
               {importResult.errorCsv && (
-                <Button icon={<DownloadOutlined />} onClick={handleDownloadErrors}>
+                <Button
+                  icon={<DownloadOutlined />}
+                  onClick={handleDownloadErrors}
+                >
                   Скачать ошибки ({importResult.failedCount})
                 </Button>
               )}
@@ -633,16 +679,38 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
           <>
             <Row gutter={16} style={{ marginBottom: 16 }}>
               <Col span={6}>
-                <Statistic title="Всего строк" value={importResult.totalCount} />
+                <Statistic
+                  title="Всего строк"
+                  value={importResult.totalCount}
+                />
               </Col>
               <Col span={6}>
-                <Statistic title="Импортировано" value={importResult.importedCount} valueStyle={{ color: "#52c41a" }} />
+                <Statistic
+                  title="Импортировано"
+                  value={importResult.importedCount}
+                  valueStyle={{ color: "#52c41a" }}
+                />
               </Col>
               <Col span={6}>
-                <Statistic title="Отклонено" value={importResult.failedCount} valueStyle={{ color: importResult.failedCount ? "#ff4d4f" : undefined }} />
+                <Statistic
+                  title="Отклонено"
+                  value={importResult.failedCount}
+                  valueStyle={{
+                    color: importResult.failedCount ? "#ff4d4f" : undefined,
+                  }}
+                />
               </Col>
               <Col span={6}>
-                <Statistic title="Дублей" value={importResult.duplicatesCount ?? 0} valueStyle={{ color: (importResult.duplicatesCount ?? 0) > 0 ? "#faad14" : undefined }} />
+                <Statistic
+                  title="Дублей"
+                  value={importResult.duplicatesCount ?? 0}
+                  valueStyle={{
+                    color:
+                      (importResult.duplicatesCount ?? 0) > 0
+                        ? "#faad14"
+                        : undefined,
+                  }}
+                />
               </Col>
             </Row>
             {importResult.duplicatesCount > 0 && (
@@ -678,24 +746,32 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
                 {[...availableDates]
                   .sort((a, b) => a.date.localeCompare(b.date))
                   .map((d: any) => {
-                  const presNums = d.presentations
-                    .sort((a: any, b: any) => a.number - b.number)
-                    .map((p: any) => `#${p.number} ${p.time}`)
-                    .join(", ");
-                  return (
-                    <Option key={d.date} value={d.date}>
-                      {dayjs(d.date).format("DD.MM.YYYY")}
-                      {presNums ? ` — ${presNums}` : ""}
-                    </Option>
-                  );
-                })}
+                    const presNums = d.presentations
+                      .sort((a: any, b: any) => a.number - b.number)
+                      .map((p: any) => `#${p.number} ${p.time}`)
+                      .join(", ");
+                    return (
+                      <Option key={d.date} value={d.date}>
+                        {dayjs(d.date).format("DD.MM.YYYY")}
+                        {presNums ? ` — ${presNums}` : ""}
+                      </Option>
+                    );
+                  })}
               </Select>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                В файле должны быть только строки с этой датой и временем существующих презентаций
+                В файле должны быть только строки с этой датой и временем
+                существующих презентаций
               </Text>
             </div>
 
-            <div style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}>
+            <div
+              style={{
+                marginBottom: 8,
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+              }}
+            >
               <span style={{ fontWeight: 500 }}>CSV файл *</span>
               <Button
                 type="link"
@@ -703,7 +779,10 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
                 icon={<DownloadOutlined />}
                 style={{ padding: 0 }}
                 onClick={() => {
-                  downloadTextFile("ФИО;Телефон;Дата;Время", "пример_импорта.csv");
+                  downloadTextFile(
+                    "ФИО;Телефон;Дата;Время",
+                    "пример_импорта.csv",
+                  );
                 }}
               >
                 Скачать пример
@@ -714,10 +793,13 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
                 icon={<DownloadOutlined />}
                 style={{ padding: 0 }}
                 onClick={() => {
-                  downloadTextFile(GUEST_HEADERS.join(";"), "полная_шапка_импорта.csv");
+                  downloadTextFile(
+                    GUEST_HEADERS.join(";"),
+                    "полная_шапка_импорта.csv",
+                  );
                 }}
               >
-                Скачать полную шапку
+                В Скачать полную шапку
               </Button>
             </div>
             <Upload
@@ -728,14 +810,20 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
               onRemove={() => setImportFile(null)}
               accept=".csv"
               maxCount={1}
-              fileList={importFile ? [{ uid: "1", name: importFile.name, status: "done" }] : []}
+              fileList={
+                importFile
+                  ? [{ uid: "1", name: importFile.name, status: "done" }]
+                  : []
+              }
             >
               <Button icon={<UploadOutlined />}>Выбрать файл (.csv)</Button>
             </Upload>
 
             <div style={{ marginTop: 12 }}>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                Формат: ФИО, Телефон, Дата, Время (или полный формат с 18 колонками)<br />
+                Формат: ФИО, Телефон, Дата, Время (или полный формат с 18
+                колонками)
+                <br />
                 Лимит: 2000 строк · Дубли по телефону пропускаются автоматически
               </Text>
             </div>
