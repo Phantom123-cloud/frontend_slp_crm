@@ -446,7 +446,7 @@
     "tooManyPendingIncoming": "Limit exceeded: the recipient already has 5 pending incoming transfers",
     "couponDuplicate": "A guest with this coupon number already exists in this list",
     "phoneDuplicate": "A guest with this phone already exists in this list",
-    "recordHasData": "Cannot delete: the record has manually entered data",
+    "recordHasData": "Cannot delete: Guests or Pairs are filled in",
     "tripWalletNotEmpty": "Cannot close trip: wallet balance is not zero. Withdraw all funds before closing."
   },
   "trips": {

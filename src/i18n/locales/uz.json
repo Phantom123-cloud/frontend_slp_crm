@@ -446,7 +446,7 @@
     "tooManyPendingIncoming": "Limit oshib ketdi: qabul qiluvchida allaqachon 5 ta kutilayotgan kiruvchi o'tkazma bor",
     "couponDuplicate": "Bu kupon raqami ro'yxatda allaqachon bor",
     "phoneDuplicate": "Bu telefon raqamli mehmon allaqachon ro'yxatda bor",
-    "recordHasData": "O'chirib bo'lmaydi: yozuvda qo'lda kiritilgan ma'lumotlar bor",
+    "recordHasData": "O'chirib bo'lmaydi: «Mehmonlar» yoki «Juftliklar» to'ldirilgan",
     "tripWalletNotEmpty": "Sayohatni yopib bo'lmaydi: hamyon balansi nolga teng emas. Yopishdan oldin barcha mablag'larni yechib oling."
   },
   "trips": {

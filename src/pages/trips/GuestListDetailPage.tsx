@@ -520,13 +520,9 @@ const GuestListDetailPage: React.FC = () => {
   const canFill = usePermission("guest_lists.fill");
   const canDelete = usePermission("guest_lists.delete");
 
-  // Проверяем, есть ли вручную заполненные данные (тогда удаление запрещено)
+  // Удаление запрещено, если заполнены «Гости» или «Пары»
   const hasFilledData = (r: any) =>
-    !!(r.leftStatus || r.leftReason ||
-       r.guestsCount !== null || r.pairsCount !== null ||
-       r.passportCount !== null || r.age !== null ||
-       r.insteadOf || r.guestFullName || r.guestPhone || r.notes ||
-       r.phone2 || r.phone3);
+    r.guestsCount !== null || r.pairsCount !== null;
 
   // ── Колонки таблицы ──────────────────────────────────────────────────────
   const columns = [
@@ -548,7 +544,7 @@ const GuestListDetailPage: React.FC = () => {
               </Button>
             )}
             {canDelete && (
-              <Tooltip title={filled ? "Нельзя удалить: есть заполненные данные" : "Удалить"}>
+              <Tooltip title={filled ? "Нельзя удалить: заполнены «Гости» или «Пары»" : "Удалить"}>
                 <span>
                   <Popconfirm
                     title="Удалить запись?"
