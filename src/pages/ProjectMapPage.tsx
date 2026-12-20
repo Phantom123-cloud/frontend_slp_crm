@@ -350,6 +350,13 @@ const MODULES: ModuleConfig[] = [
         icon: <EditOutlined />,
       },
       {
+        permission: "presentations.edit",
+        labelKey: "projectMap.presentationsNotCounted",
+        detailKey: "projectMap.presentationsNotCountedDetail",
+        locationKey: "projectMap.presentationsNotCountedLocation",
+        icon: <EditOutlined />,
+      },
+      {
         permission: "presentations.delete",
         labelKey: "projectMap.presentationsDelete",
         detailKey: "projectMap.presentationsDeleteDetail",

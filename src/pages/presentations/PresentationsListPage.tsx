@@ -162,7 +162,18 @@ export default function PresentationsListPage() {
       render: (_: any, r: any) => {
         const eff = getEffectivePresStatus(r);
         return (
-          <Tag color={PRES_STATUS_COLORS[eff]}>{t(`trips.presStatus_${eff}`)}</Tag>
+          <Space size={4} wrap>
+            <Tag color={PRES_STATUS_COLORS[eff]} style={{ marginInlineEnd: 0 }}>
+              {t(`trips.presStatus_${eff}`)}
+            </Tag>
+            {r.notCounted && (
+              <Tooltip title={t("trips.notCountedHint")}>
+                <Tag color="orange" style={{ marginInlineEnd: 0 }}>
+                  {t("trips.notCounted")}
+                </Tag>
+              </Tooltip>
+            )}
+          </Space>
         );
       },
     },

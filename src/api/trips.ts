@@ -48,6 +48,8 @@ export const presentationsApi = {
     api.patch(`/presentations/${id}/crew`, { crew }),
   updateCoordinator: (id: string, coordinatorId: string) =>
     api.patch(`/presentations/${id}`, { coordinatorId }),
+  setNotCounted: (id: string, notCounted: boolean) =>
+    api.patch(`/presentations/${id}`, { notCounted }),
   getSummary: (id: string) => api.get(`/presentations/${id}/summary`),
   saveSummary: (id: string, rows: any[]) =>
     api.post(`/presentations/${id}/summary`, { rows }),

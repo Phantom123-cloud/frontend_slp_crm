@@ -12,6 +12,7 @@ import {
   Select,
   Modal,
   Tooltip,
+  Popconfirm,
   message,
 } from "antd";
 import {
@@ -19,6 +20,8 @@ import {
   ArrowLeftOutlined,
   TeamOutlined,
   BarChartOutlined,
+  StopOutlined,
+  CheckCircleOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { presentationsApi, tripsApi } from "../../api/trips";
@@ -104,6 +107,17 @@ export default function PresentationDetailPage() {
     }
   };
 
+  const handleToggleNotCounted = async () => {
+    const next = !presentation?.notCounted;
+    try {
+      await presentationsApi.setNotCounted(id!, next);
+      message.success(t(next ? "trips.notCountedSet" : "trips.notCountedUnset"));
+      loadPresentation();
+    } catch (e: any) {
+      message.error(t(e.response?.data?.message || "common.error"));
+    }
+  };
+
   if (loading) {
     return (
       <div style={{ textAlign: "center", padding: 60 }}>
@@ -162,14 +176,47 @@ export default function PresentationDetailPage() {
           <Tag color={STATUS_COLORS[getEffectivePresStatus(presentation)]}>
             {t(`trips.presStatus_${getEffectivePresStatus(presentation)}`)}
           </Tag>
+          {presentation.notCounted && (
+            <Tooltip title={t("trips.notCountedHint")}>
+              <Tag color="orange" icon={<StopOutlined />}>
+                {t("trips.notCounted")}
+              </Tag>
+            </Tooltip>
+          )}
         </Space>
         {canEdit && (
-          <Button
-            icon={<BarChartOutlined />}
-            onClick={() => setSummaryModalOpen(true)}
-          >
-            {t("trips.summaryTitle")}
-          </Button>
+          <Space wrap>
+            <Popconfirm
+              title={t(
+                presentation.notCounted
+                  ? "trips.notCountedUnsetConfirm"
+                  : "trips.notCountedSetConfirm",
+              )}
+              description={t("trips.notCountedHint")}
+              okText={t("common.yes")}
+              cancelText={t("common.no")}
+              onConfirm={handleToggleNotCounted}
+            >
+              <Button
+                icon={
+                  presentation.notCounted ? <CheckCircleOutlined /> : <StopOutlined />
+                }
+                danger={!presentation.notCounted}
+              >
+                {t(
+                  presentation.notCounted
+                    ? "trips.notCountedUnsetBtn"
+                    : "trips.notCountedSetBtn",
+                )}
+              </Button>
+            </Popconfirm>
+            <Button
+              icon={<BarChartOutlined />}
+              onClick={() => setSummaryModalOpen(true)}
+            >
+              {t("trips.summaryTitle")}
+            </Button>
+          </Space>
         )}
       </div>
 
