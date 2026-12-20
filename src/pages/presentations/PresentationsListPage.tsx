@@ -1,11 +1,47 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Table, Tag, Radio, Typography, message, Button, Tooltip } from "antd";
-import { EyeOutlined, CalendarOutlined } from "@ant-design/icons";
+import {
+  Table,
+  Tag,
+  Radio,
+  Typography,
+  message,
+  Button,
+  Tooltip,
+  Space,
+  Grid,
+} from "antd";
+import { EyeOutlined, CalendarOutlined, TeamOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { presentationsApi } from "../../api/trips";
 import { useTableFilters } from "../../utils/tableFilters";
+import { useAnyPermission } from "../../hooks/usePermission";
 import dayjs from "dayjs";
+
+interface GuestStats {
+  guestListId: string;
+  invited: number;
+  arrived: number;
+  arrivedPairs: number;
+  pct: number;
+  leftGuests: number;
+  leftPairs: number;
+  notGuests: number;
+  notPairs: number;
+  inHallGuests: number;
+  inHallPairs: number;
+}
+
+/** Ячейка сводки: «—», если у презентации нет списка гостей */
+const statCell = (
+  r: any,
+  pick: (s: GuestStats) => ReactNode,
+  bold = false,
+) => {
+  const s: GuestStats | null | undefined = r.guestStats;
+  if (!s) return "—";
+  return bold ? <b>{pick(s)}</b> : pick(s);
+};
 
 const { Title } = Typography;
 
@@ -29,6 +65,15 @@ export default function PresentationsListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { colSearch, colEnum } = useTableFilters();
+  const screens = Grid.useBreakpoint();
+  // те же права, что открывают страницу списка гостей (App.tsx)
+  const canOpenGuestList = useAnyPermission([
+    "guest_lists.view-all",
+    "guest_lists.view-person",
+    "guest_lists.create",
+    "guest_lists.fill",
+    "guest_lists.delete",
+  ]);
 
   const [presentations, setPresentations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -126,19 +171,92 @@ export default function PresentationsListPage() {
       key: "crew",
       render: (_: any, r: any) => r.crew?.length ?? 0,
     },
+    // ── Сводка из списка гостей (как таблица внутри списка) ────────────────
+    {
+      title: t("trips.statInvited"),
+      key: "statInvited",
+      align: "center" as const,
+      render: (_: any, r: any) => statCell(r, (s) => s.invited, true),
+    },
+    {
+      title: t("trips.statArrived"),
+      key: "statArrived",
+      align: "center" as const,
+      render: (_: any, r: any) => statCell(r, (s) => s.arrived),
+    },
+    {
+      title: t("trips.statPairs"),
+      key: "statPairs",
+      align: "center" as const,
+      render: (_: any, r: any) => statCell(r, (s) => s.arrivedPairs),
+    },
+    {
+      title: t("trips.statPct"),
+      key: "statPct",
+      align: "center" as const,
+      render: (_: any, r: any) => statCell(r, (s) => `${s.pct}%`),
+    },
+    ...(screens.md
+      ? [
+          {
+            title: <Tooltip title={t("trips.statLeftHint")}>{t("trips.statLeft")}</Tooltip>,
+            key: "statLeft",
+            align: "center" as const,
+            render: (_: any, r: any) =>
+              statCell(r, (s) => `${s.leftGuests}/${s.leftPairs}`),
+          },
+          {
+            title: <Tooltip title={t("trips.statNotLetInHint")}>{t("trips.statNotLetIn")}</Tooltip>,
+            key: "statNotLetIn",
+            align: "center" as const,
+            render: (_: any, r: any) =>
+              statCell(r, (s) => `${s.notGuests}/${s.notPairs}`),
+          },
+          {
+            title: <Tooltip title={t("trips.statInHallHint")}>{t("trips.statInHall")}</Tooltip>,
+            key: "statInHall",
+            align: "center" as const,
+            render: (_: any, r: any) =>
+              statCell(
+                r,
+                (s) => (
+                  <span style={{ color: "#52c41a", fontWeight: 600 }}>
+                    {s.inHallGuests}/{s.inHallPairs}
+                  </span>
+                ),
+              ),
+          },
+        ]
+      : []),
     {
       title: t("users.actions"),
       key: "actions",
-      width: 60,
+      width: canOpenGuestList ? 90 : 60,
       render: (_: any, r: any) => (
-        <Tooltip title={t("trips.view")}>
-          <Button
-            type="text"
-            icon={<EyeOutlined />}
-            size="small"
-            onClick={() => navigate(`/presentations/${r.id}`)}
-          />
-        </Tooltip>
+        <Space size={0}>
+          <Tooltip title={t("trips.view")}>
+            <Button
+              type="text"
+              icon={<EyeOutlined />}
+              size="small"
+              onClick={() => navigate(`/presentations/${r.id}`)}
+            />
+          </Tooltip>
+          {canOpenGuestList && r.guestStats?.guestListId && r.trip?.id && (
+            <Tooltip title={t("trips.openGuestList")}>
+              <Button
+                type="text"
+                icon={<TeamOutlined />}
+                size="small"
+                onClick={() =>
+                  navigate(
+                    `/trips/${r.trip.id}/guest-lists/${r.guestStats.guestListId}`,
+                  )
+                }
+              />
+            </Tooltip>
+          )}
+        </Space>
       ),
     },
   ];
