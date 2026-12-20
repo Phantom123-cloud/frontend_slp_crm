@@ -29,6 +29,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { guestListsApi } from "../../api/guestLists";
 import { usePermission } from "../../hooks/usePermission";
 import dayjs from "dayjs";
+import { venueLabel } from "../../utils/venueLabel";
 
 const { Text, Title } = Typography;
 const { Option } = Select;
@@ -444,9 +445,9 @@ const GuestListDetailPage: React.FC = () => {
       .filter(Boolean)
       .join(", ");
     const parts: string[] = [];
-    // Приоритет: venueName > address
-    if (venue?.venueName) parts.push(venue.venueName);
-    else if (venue?.address) parts.push(venue.address);
+    // Город • название площадки (или адрес)
+    const venuePart = venueLabel(venue);
+    if (venuePart) parts.push(venuePart);
     parts.push(dateStr);
     if (times) parts.push(times);
     return parts.join(" • ");

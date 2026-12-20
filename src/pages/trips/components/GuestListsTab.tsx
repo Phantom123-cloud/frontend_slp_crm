@@ -33,6 +33,7 @@ import { useTranslation } from "react-i18next";
 import { guestListsApi } from "../../../api/guestLists";
 import { useAnyPermission, usePermission } from "../../../hooks/usePermission";
 import dayjs from "dayjs";
+import { venueLabel } from "../../../utils/venueLabel";
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -346,8 +347,8 @@ const GuestListsTab: React.FC<Props> = ({ tripId }) => {
         const datePresentations: any[] = r.datePresentations ?? [];
         const venue = datePresentations[0]?.venue;
         const dateStr = dayjs(r.date).format("DD.MM.YYYY");
-        // Приоритет: venueName > address
-        const venuePart = venue?.venueName || venue?.address || "";
+        // Город • название площадки (или адрес)
+        const venuePart = venueLabel(venue);
         // Все времена презентаций
         const times = datePresentations
           .map((p: any) => p.time)

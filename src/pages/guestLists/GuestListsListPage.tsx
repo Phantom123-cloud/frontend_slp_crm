@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { guestListsApi } from "../../api/guestLists";
 import { useTableFilters } from "../../utils/tableFilters";
 import dayjs from "dayjs";
+import { venueLabel } from "../../utils/venueLabel";
 
 const { Title } = Typography;
 
@@ -30,7 +31,7 @@ export default function GuestListsListPage() {
   const formatTitle = (r: any) => {
     const datePresentations: any[] = r.datePresentations ?? [];
     const venue = datePresentations[0]?.venue;
-    const venuePart = venue?.venueName || venue?.address || "";
+    const venuePart = venueLabel(venue);
     const dateStr = dayjs(r.date).format("DD.MM.YYYY");
     const times = datePresentations
       .map((p: any) => p.time)
