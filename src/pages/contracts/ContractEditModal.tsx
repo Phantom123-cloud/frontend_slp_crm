@@ -7,6 +7,7 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { contractsApi } from "../../api/contracts";
 import { tripsApi } from "../../api/trips";
+import { directoriesApi } from "../../api/directories";
 
 const COUNTRY_CODES = [
   { code: "+998", label: "🇺🇿 +998 (Узбекистан)" },
@@ -55,6 +56,7 @@ export default function ContractEditModal({ contractId, open, onClose, onSuccess
   // Данные для селектов
   const [tripBanks, setTripBanks] = useState<any[]>([]);
   const [tripCompanies, setTripCompanies] = useState<any[]>([]);
+  const [signerRequired, setSignerRequired] = useState(true);
   const [crewMembers, setCrewMembers] = useState<any[]>([]);
 
   // Телефоны (динамические)
@@ -119,18 +121,26 @@ export default function ContractEditModal({ contractId, open, onClose, onSuccess
     try {
       const { data: contract } = await contractsApi.getById(contractId);
 
-      // Загружаем данные выезда
+      // Загружаем данные выезда; у импортированного договора выезда может не быть — берём справочники
       const [banksRes, companiesRes, tripRes] = await Promise.all([
-        tripsApi.getTripBanks(contract.tripId),
-        tripsApi.getTripCompanies(contract.tripId),
-        tripsApi.getById(contract.tripId),
+        contract.tripId ? tripsApi.getTripBanks(contract.tripId) : directoriesApi.getBanks(),
+        contract.tripId ? tripsApi.getTripCompanies(contract.tripId) : directoriesApi.getCompanies(),
+        contract.tripId ? tripsApi.getById(contract.tripId) : Promise.resolve({ data: null }),
       ]);
       setTripBanks(banksRes.data);
       setTripCompanies(companiesRes.data);
 
-      // Экипаж из презентации
+      // Экипаж из презентации, а без неё — состав выезда и уже указанные в договоре люди
       const pres = tripRes.data?.presentations?.find((p: any) => p.id === contract.presentationId);
-      if (pres) setCrewMembers(pres.crew || []);
+      if (pres) {
+        setCrewMembers(pres.crew || []);
+      } else {
+        const crew = [...((tripRes.data as any)?.crew ?? [])];
+        if (contract.speaker) crew.push({ role: "LEADER", user: contract.speaker });
+        if (contract.signedBy) crew.push({ role: "TRADER", user: contract.signedBy });
+        setCrewMembers(crew.filter((c: any, i: number) => crew.findIndex((x: any) => x.user.id === c.user.id) === i));
+      }
+      setSignerRequired(!!contract.signedById);
 
       // Телефоны
       if (contract.phones?.length > 0) {
@@ -183,7 +193,7 @@ export default function ContractEditModal({ contractId, open, onClose, onSuccess
         saleType: contract.saleType || undefined,
         paymentType: contract.paymentType,
         speakerId: contract.speakerId || undefined,
-        signedById: contract.signedById,
+        signedById: contract.signedById || undefined,
         totalAmount: Number(contract.totalAmount),
         advanceCash: Number(contract.advanceCash || 0),
         advanceTerminal: Number(contract.advanceTerminal || 0),
@@ -246,7 +256,7 @@ export default function ContractEditModal({ contractId, open, onClose, onSuccess
         paymentType: values.paymentType,
         saleType: values.saleType || undefined,
         speakerId: values.speakerId || undefined,
-        signedById: values.signedById,
+        signedById: values.signedById || undefined,
         totalAmount: Number(values.totalAmount) || 0,
         advanceCash: Number(values.advanceCash) || undefined,
         advanceTerminal: Number(values.advanceTerminal) || undefined,
@@ -307,7 +317,7 @@ export default function ContractEditModal({ contractId, open, onClose, onSuccess
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="signedById" label="Оформляет договор" rules={[{ required: true }]}>
+                <Form.Item name="signedById" label="Оформляет договор" rules={[{ required: signerRequired }]}>
                   <Select
                     placeholder="Выберите подписанта"
                     options={crewMembers.map((c) => ({ value: c.user.id, label: `${c.user.lastName} ${c.user.firstName}` }))}

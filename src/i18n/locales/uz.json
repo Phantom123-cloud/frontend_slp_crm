@@ -1,4 +1,7 @@
 {
+  "contracts": {
+    "backToList": "Shartnomalarga"
+  },
   "app": {
     "title": "SLP CRM"
   },

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   Tag,
@@ -604,6 +605,7 @@ function FinancialsFormContent({
 }
 
 export default function ContractDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
@@ -1016,12 +1018,14 @@ export default function ContractDetailPage() {
     }
   };
 
+  const backPath = contract?.tripId ? `/trips/${contract.tripId}` : "/contracts";
+
   const handleDelete = async () => {
     setDeleting(true);
     try {
       await contractsApi.delete(id!);
       message.success("Договор удалён");
-      navigate(`/trips/${contract.tripId}`);
+      navigate(backPath);
     } catch (e: any) {
       message.error(e.response?.data?.message || "Ошибка удаления");
       setDeleting(false);
@@ -1284,8 +1288,8 @@ export default function ContractDetailPage() {
     <div style={{ padding: "0 24px 24px", maxWidth: 960, margin: "0 auto" }}>
       {/* Шапка */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(`/trips/${contract.tripId}`)}>
-          К выезду {contract.trip?.name}
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(backPath)}>
+          {contract.tripId ? `К выезду ${contract.trip?.name ?? ""}` : t("contracts.backToList")}
         </Button>
         <FileTextOutlined style={{ fontSize: 18 }} />
         <Title level={4} style={{ margin: 0 }}>

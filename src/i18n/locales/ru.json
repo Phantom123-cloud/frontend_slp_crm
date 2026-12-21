@@ -1,4 +1,7 @@
 {
+  "contracts": {
+    "backToList": "К договорам"
+  },
   "app": {
     "title": "SLP CRM"
   },
