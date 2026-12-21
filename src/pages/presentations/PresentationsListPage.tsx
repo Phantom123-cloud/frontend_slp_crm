@@ -177,11 +177,6 @@ export default function PresentationsListPage() {
         );
       },
     },
-    {
-      title: t("trips.crewCount"),
-      key: "crew",
-      render: (_: any, r: any) => r.crew?.length ?? 0,
-    },
     // ── Сводка из списка гостей (как таблица внутри списка) ────────────────
     {
       title: t("trips.statInvited"),
