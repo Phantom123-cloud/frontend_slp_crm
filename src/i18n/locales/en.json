@@ -487,6 +487,8 @@
     "presentationsCount": "Presentations",
     "presentationName": "Presentation name",
     "tripName": "Trip name",
+    "presShort": "Pres.",
+    "tripShort": "Trip",
     "presentationDate": "Date",
     "presentationTime": "Time",
     "presentationType": "Type",

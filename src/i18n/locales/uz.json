@@ -487,6 +487,8 @@
     "presentationsCount": "Prezentatsiyalar",
     "presentationName": "Taqdimot nomi",
     "tripName": "Chiqish nomi",
+    "presShort": "Taqdimot",
+    "tripShort": "Chiqish",
     "presentationDate": "Sana",
     "presentationTime": "Vaqt",
     "presentationType": "Turi",

@@ -490,6 +490,8 @@
     "presentationsCount": "Презентаций",
     "presentationName": "Название презентации",
     "tripName": "Название выезда",
+    "presShort": "Пр-ция",
+    "tripShort": "Выезд",
     "presentationDate": "Дата",
     "presentationTime": "Время",
     "presentationType": "Тип",

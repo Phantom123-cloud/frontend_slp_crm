@@ -107,15 +107,13 @@ export default function PresentationsListPage() {
       width: 50,
     },
     {
-      title: t("trips.presentationName"),
+      title: t("trips.presShort"),
       key: "name",
       ...colSearch((r: any) => r.name || ""),
-      render: (_: any, r: any) => (
-        <a onClick={() => navigate(`/presentations/${r.id}`)}>{r.name}</a>
-      ),
+      render: (_: any, r: any) => r.name,
     },
     {
-      title: t("trips.tripName"),
+      title: t("trips.tripShort"),
       key: "trip",
       ...colSearch((r: any) => r.trip?.name || ""),
       render: (_: any, r: any) =>
