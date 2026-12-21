@@ -69,6 +69,8 @@ const PAYMENT_TYPE_LABELS: Record<string, string> = {
 
 // Реальные деньги = наличные + терминал + аванс_банка × (1 - ставка/100)
 function calcRealMoney(r: any): number {
+  // внесено готовой суммой — не пересчитываем по процентам
+  if (r.realAmount != null) return Math.round(Number(r.realAmount));
   const cash = Number(r.advanceCash || 0);
   const terminal = Number(r.advanceTerminal || 0);
   let bankReal = 0;

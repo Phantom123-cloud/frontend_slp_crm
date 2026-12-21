@@ -1236,14 +1236,18 @@ export default function ContractDetailPage() {
     : bankTotal;
 
   // Итого реальных денег = наличные + терминал + банки с учётом комиссии + оплаченные платежи
+  // Если реальные деньги внесены готовой суммой, берём её как есть
   const totalRealMoney =
-    (Number(contract.advanceCash) || 0) +
-    (Number(contract.advanceTerminal) || 0) +
-    bankRealTotal +
-    paidScheduleTotal;
+    contract.realAmount != null
+      ? Number(contract.realAmount)
+      : (Number(contract.advanceCash) || 0) +
+        (Number(contract.advanceTerminal) || 0) +
+        bankRealTotal +
+        paidScheduleTotal;
 
   // Есть ли хотя бы один банк с условием
-  const hasBankConditions = contract.banks?.some((b: any) => b.conditionRate != null);
+  const hasBankConditions =
+    contract.realAmount != null || contract.banks?.some((b: any) => b.conditionRate != null);
 
   const amountAfterRefund =
     contract.amountAfterRefund != null
@@ -1652,11 +1656,16 @@ export default function ContractDetailPage() {
           </Col>
           <Col xs={12} sm={6}><Field label="Аванс наличные" value={Number(contract.advanceCash || 0).toLocaleString()} /></Col>
           <Col xs={12} sm={6}><Field label="Аванс терминал" value={Number(contract.advanceTerminal || 0).toLocaleString()} /></Col>
-          {contract.banks?.some((b: any) => b.advance != null) ? (
-            contract.banks.filter((b: any) => b.advance != null).map((b: any) => {
-              const advance = Number(b.advance);
+          {contract.banks?.some((b: any) => b.advance != null || b.realAmount != null) ? (
+            contract.banks.filter((b: any) => b.advance != null || b.realAmount != null).map((b: any) => {
+              const advance = b.advance != null ? Number(b.advance) : null;
               const rate = b.conditionRate != null ? Number(b.conditionRate) : null;
-              const realMoney = rate != null ? advance * (1 - rate / 100) : null;
+              const realMoney =
+                b.realAmount != null
+                  ? Number(b.realAmount)
+                  : rate != null && advance != null
+                    ? advance * (1 - rate / 100)
+                    : null;
               const condLabel = b.conditionName && rate != null ? ` (${b.conditionName} — ${rate}%)` : '';
               return (
                 <Col xs={12} sm={6} key={b.bankId}>
@@ -1664,8 +1673,8 @@ export default function ContractDetailPage() {
                     label={`Аванс ${b.bank?.name}${condLabel}`}
                     value={
                       realMoney != null
-                        ? `${advance.toLocaleString()} / ${Math.round(realMoney).toLocaleString()}`
-                        : advance.toLocaleString()
+                        ? `${advance != null ? advance.toLocaleString() : "—"} / ${Math.round(realMoney).toLocaleString()}`
+                        : (advance ?? 0).toLocaleString()
                     }
                   />
                 </Col>
