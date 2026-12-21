@@ -2,3 +2,12 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* Автозаполнение браузера красит поля светлым поверх темы — откладываем его цвета «навсегда» */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  transition:
+    background-color 600000s ease-in-out,
+    color 600000s ease-in-out !important;
+}

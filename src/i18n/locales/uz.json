@@ -13,7 +13,8 @@
     "loginButton": "Kirish",
     "loginError": "Email yoki parol noto'g'ri",
     "logout": "Chiqish",
-    "sessionLimitError": "Sessiya chegarasiga yetildi. Boshqa qurilmadan chiqing."
+    "sessionLimitError": "Sessiya chegarasiga yetildi. Boshqa qurilmadan chiqing.",
+    "forceLogin": "Eski sessiyalarni yakunlab kirish"
   },
   "menu": {
     "users": "Foydalanuvchilar",

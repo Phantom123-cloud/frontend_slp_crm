@@ -13,7 +13,8 @@
     "loginButton": "Sign in",
     "loginError": "Invalid email or password",
     "logout": "Sign out",
-    "sessionLimitError": "Session limit reached. Please sign out from another device."
+    "sessionLimitError": "Session limit reached. Please sign out from another device.",
+    "forceLogin": "End old sessions and sign in"
   },
   "menu": {
     "users": "Users",

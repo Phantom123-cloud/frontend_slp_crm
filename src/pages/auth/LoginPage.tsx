@@ -93,17 +93,27 @@ export default function LoginPage() {
         </Typography.Title>
         {sessionError && (
           <Alert
-            message={sessionError}
+            // Кнопка под текстом, а не в action: сбоку она сжимает текст в узкий столбик
+            title={
+              <>
+                <div>{sessionError}</div>
+                {pendingValues && (
+                  <Button
+                    block
+                    size="small"
+                    danger
+                    loading={loading}
+                    onClick={handleForceLogin}
+                    style={{ marginTop: 8, height: "auto", whiteSpace: "normal" }}
+                  >
+                    {t("auth.forceLogin")}
+                  </Button>
+                )}
+              </>
+            }
             type="warning"
             showIcon
-            style={{ marginBottom: 16 }}
-            action={
-              pendingValues && (
-                <Button size="small" danger loading={loading} onClick={handleForceLogin}>
-                  Завершить старые сессии и войти
-                </Button>
-              )
-            }
+            style={{ marginBottom: 16, alignItems: "flex-start" }}
             closable
             onClose={() => { setSessionError(""); setPendingValues(null); }}
           />
