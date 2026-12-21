@@ -101,12 +101,6 @@ export default function PresentationsListPage() {
 
   const columns = [
     {
-      title: "#",
-      dataIndex: "number",
-      key: "number",
-      width: 50,
-    },
-    {
       title: t("trips.presShort"),
       key: "name",
       ...colSearch((r: any) => r.name || ""),
