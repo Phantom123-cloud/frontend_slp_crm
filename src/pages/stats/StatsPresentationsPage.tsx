@@ -344,7 +344,7 @@ export default function StatsPresentationsPage() {
     size: "small" as const,
     scroll: { x: 1900 },
     pagination: {
-      pageSize: 50,
+      defaultPageSize: 50,
       pageSizeOptions: ["50", "100", "500"],
       showSizeChanger: true,
     },

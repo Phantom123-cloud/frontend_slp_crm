@@ -307,12 +307,14 @@ export default function PresentationsListPage() {
         columns={columns}
         rowKey="id"
         loading={loading}
-        pagination={{ pageSize: 20, current: tablePage }}
-        onChange={(pg, filters) => {
-          const hasFilter = Object.values(filters).some(
-            (f) => f && f.length > 0,
-          );
-          setTablePage(hasFilter ? 1 : (pg.current ?? 1));
+        pagination={{
+          defaultPageSize: 20,
+          pageSizeOptions: [20, 50, 100, 500],
+          current: tablePage,
+        }}
+        onChange={(pg, _filters, _sorter, extra) => {
+          // смена фильтра возвращает на первую страницу, листание и размер — нет
+          setTablePage(extra.action === "filter" ? 1 : (pg.current ?? 1));
         }}
         size="small"
       />
