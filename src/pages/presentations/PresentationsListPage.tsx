@@ -298,6 +298,7 @@ export default function PresentationsListPage() {
         <Radio.Button value="planned">{t("trips.presFilter_planned")}</Radio.Button>
         <Radio.Button value="completed">{t("trips.presFilter_completed")}</Radio.Button>
         <Radio.Button value="cancelled">{t("trips.presFilter_cancelled")}</Radio.Button>
+        <Radio.Button value="notHeld">{t("trips.presFilter_notHeld")}</Radio.Button>
       </Radio.Group>
 
       <Table
