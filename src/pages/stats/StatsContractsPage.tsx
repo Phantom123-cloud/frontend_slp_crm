@@ -145,7 +145,7 @@ export default function StatsContractsPage() {
   }));
 
   // Кол-во презентаций для деления средней
-  const presCount = data?.presentationsCount || 1;
+  const presCount = data?.presentationsHeld || 1;
 
   // "Ведущие по средней" — оборот ведущего / кол-во презентаций за период
   const speakerAvgData = (data?.bySpeaker ?? [])
@@ -199,7 +199,10 @@ export default function StatsContractsPage() {
   // Строки сводной таблицы
   const summaryRows = [
     { label: "Количество договоров",          value: String(td?.total ?? 0),                              highlight: false },
-    { label: "Количество презентаций",         value: String(td?.presentationsCount ?? 0),                 highlight: false },
+    { label: "Запланировано презентаций",      value: String(td?.presentationsPlanned ?? 0),               highlight: false },
+    { label: "Не состоялось презентаций",      value: String(td?.presentationsNotHeld ?? 0),               highlight: false },
+    { label: "Состоялось презентаций",         value: String(td?.presentationsHeld ?? 0),                  highlight: false },
+    { label: "Презентаций с договором",        value: String(td?.presentationsCount ?? 0),                 highlight: false },
     { label: "Оборот до возвратов",            value: fmtFull(td?.turnoverBefore ?? 0),                   highlight: false },
     { label: "Средний оборот до возвратов",    value: fmtFull((td?.total ?? 0) > 0 ? Math.round((td?.turnoverBefore ?? 0) / td.total) : 0), highlight: false },
     { label: "Оборот после возвратов",         value: fmtFull(td?.turnoverAfter ?? 0),                    highlight: false },
@@ -255,7 +258,7 @@ export default function StatsContractsPage() {
                     </Col>
                     <Col xs={12} md={8}>
                       <Card style={cardStyle} size="small">
-                        <Statistic title="Презентаций" value={data?.presentationsCount ?? 0}
+                        <Statistic title="Презентаций состоялось" value={data?.presentationsHeld ?? 0}
                           prefix={<FundOutlined style={{ color: "#fb923c" }} />}
                           valueStyle={{ color: "#fb923c" }} />
                       </Card>
@@ -268,6 +271,20 @@ export default function StatsContractsPage() {
                           valueStyle={{ color: "#f43f5e" }} />
                       </Card>
                     </Col>
+                  </Row>
+                  {/* Разбивка презентаций: Запланировано | Не состоялось | С договором */}
+                  <Row gutter={[16, 16]} style={{ marginBottom: 12 }}>
+                    {[
+                      { title: "Запланировано презентаций", value: data?.presentationsPlanned },
+                      { title: "Не состоялось", value: data?.presentationsNotHeld },
+                      { title: "Презентаций с договором", value: data?.presentationsCount },
+                    ].map((c) => (
+                      <Col xs={12} md={8} key={c.title}>
+                        <Card style={cardStyle} size="small">
+                          <Statistic title={c.title} value={c.value ?? 0} valueStyle={{ fontSize: 18 }} />
+                        </Card>
+                      </Col>
+                    ))}
                   </Row>
                   {/* Строка 2: Оборот до | Реал. деньги до | Ср. оборот до */}
                   <Row gutter={[16, 16]} style={{ marginBottom: 12 }}>
@@ -290,6 +307,9 @@ export default function StatsContractsPage() {
                         <Statistic title="Ср. оборот / презентацию (до)" value={fmtFull(data?.avgPerPresentation ?? 0)}
                           prefix={<RiseOutlined style={{ color: "#10b981" }} />}
                           valueStyle={{ color: "#10b981", fontSize: 15 }} />
+                        <div style={{ marginTop: 4, fontSize: 12, color: token.colorTextSecondary }}>
+                          с договором: {fmtFull(data?.avgPerSalesPresentation ?? 0)}
+                        </div>
                       </Card>
                     </Col>
                   </Row>
@@ -324,6 +344,9 @@ export default function StatsContractsPage() {
                         <Statistic title="Ср. оборот / презентацию (после)" value={fmtFull(data?.avgPerPresentationAfter ?? 0)}
                           prefix={<RiseOutlined style={{ color: "#34d399" }} />}
                           valueStyle={{ color: "#34d399", fontSize: 15 }} />
+                        <div style={{ marginTop: 4, fontSize: 12, color: token.colorTextSecondary }}>
+                          с договором: {fmtFull(data?.avgPerSalesPresentationAfter ?? 0)}
+                        </div>
                         {dropPct(data?.avgPerPresentation, data?.avgPerPresentationAfter) !== null && (
                           <div style={{ marginTop: 4, fontSize: 12, color: "#f43f5e" }}>
                             ↓ {dropPct(data?.avgPerPresentation, data?.avgPerPresentationAfter)}% после возвратов
