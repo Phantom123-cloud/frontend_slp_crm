@@ -201,6 +201,7 @@ export default function ContractsListPage() {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [tab, setTab] = useState<"all" | "unverified" | "verified">("all");
+  const [dateOrder, setDateOrder] = useState<"ascend" | "descend">("descend");
   const { colSearch, colEnum } = useTableFilters();
 
   const loadContracts = async () => {
@@ -248,6 +249,9 @@ export default function ContractsListPage() {
       title: "Дата",
       key: "contractDate",
       width: 110,
+      sorter: true,
+      sortOrder: dateOrder,
+      sortDirections: ["descend", "ascend", "descend"] as ("ascend" | "descend")[],
       render: (_: any, r: any) => dayjs(r.contractDate).format("DD.MM.YYYY"),
       ...colSearch((r: any) => dayjs(r.contractDate).format("DD.MM.YYYY")),
     },
@@ -447,10 +451,17 @@ export default function ContractsListPage() {
     }] : []),
   ];
 
-  const filtered =
+  // Сортируем здесь, а не в таблице, чтобы выгрузка шла в том же порядке
+  const filtered = (
     tab === "unverified" ? contracts.filter((c) => c.status === "UNVERIFIED") :
     tab === "verified"   ? contracts.filter((c) => c.status === "VERIFIED") :
-    contracts;
+    [...contracts]
+  ).sort((a, b) => {
+    const diff =
+      String(a.contractDate).localeCompare(String(b.contractDate)) ||
+      String(a.contractNumber ?? "").localeCompare(String(b.contractNumber ?? ""));
+    return dateOrder === "ascend" ? diff : -diff;
+  });
 
   const unverifiedCount = contracts.filter((c) => c.status === "UNVERIFIED").length;
   const verifiedCount = contracts.filter((c) => c.status === "VERIFIED").length;
@@ -551,7 +562,13 @@ export default function ContractsListPage() {
               onChange: (p) => setPage(p),
               showSizeChanger: false,
             }}
-            onChange={(pg, filters) => {
+            onChange={(_pg, filters, sorter, extra) => {
+              if (extra.action === "sort") {
+                const order = Array.isArray(sorter) ? sorter[0]?.order : sorter.order;
+                setDateOrder(order === "ascend" ? "ascend" : "descend");
+                setPage(1);
+                return;
+              }
               const hasFilter = Object.values(filters).some((f) => f && f.length > 0);
               if (hasFilter) setPage(1);
             }}
