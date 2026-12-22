@@ -25,6 +25,12 @@ import { useTableFilters } from "../../utils/tableFilters";
 
 const { Title, Text } = Typography;
 
+// У договора без презентации координатор записан в самом договоре
+const coordinatorName = (r: any): string => {
+  const c = r.presentation ? r.presentation.coordinator : r.coordinator;
+  return c ? `${c.lastName} ${c.firstName}` : "";
+};
+
 const TRIP_ROLE_LABELS: Record<string, string> = {
   LEADER: "Ведущий",
   MV: "МВ",
@@ -141,9 +147,7 @@ function toExportRows(rows: any[]) {
     "Спасённый": r.paymentStatus === "PARTIAL_REFUND" ? "Да" : r.paymentStatus === "REFUND" ? "Нет" : "",
     "Ведущий": r.speaker ? `${r.speaker.lastName} ${r.speaker.firstName}` : "",
     "Оформил": r.signedBy ? `${r.signedBy.lastName} ${r.signedBy.firstName}` : "",
-    "Координатор": r.presentation?.coordinator
-      ? `${r.presentation.coordinator.lastName} ${r.presentation.coordinator.firstName}`
-      : "",
+    "Координатор": coordinatorName(r),
     "Верифицирован": STATUS_LABELS[r.status] ?? r.status ?? "",
     "Состав презентации": r.presentation?.crew?.length
       ? r.presentation.crew
@@ -383,15 +387,8 @@ export default function ContractsListPage() {
       title: "Координатор",
       key: "coordinator",
       responsive: ["xl"] as any,
-      ...colSearch((r: any) =>
-        r.presentation?.coordinator
-          ? `${r.presentation.coordinator.lastName} ${r.presentation.coordinator.firstName}`
-          : "",
-      ),
-      render: (_: any, r: any) =>
-        r.presentation?.coordinator
-          ? `${r.presentation.coordinator.lastName} ${r.presentation.coordinator.firstName}`
-          : "—",
+      ...colSearch(coordinatorName),
+      render: (_: any, r: any) => coordinatorName(r) || "—",
     },
     {
       title: "Проверен?",
