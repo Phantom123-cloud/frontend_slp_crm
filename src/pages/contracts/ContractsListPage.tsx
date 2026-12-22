@@ -13,6 +13,7 @@ import {
   Button,
   Tooltip,
   Dropdown,
+  ConfigProvider,
 } from "antd";
 import { FileTextOutlined, DeleteOutlined, DownloadOutlined } from "@ant-design/icons";
 import * as XLSX from "xlsx";
@@ -537,65 +538,67 @@ export default function ContractsListPage() {
       />
 
       <Spin spinning={loading}>
-        <Table
-          dataSource={filtered}
-          columns={columns}
-          rowKey="id"
-          size="small"
-          scroll={{ x: 1800 }}
-          pagination={{
-            pageSize: 20,
-            current: page,
-            onChange: (p) => setPage(p),
-            showSizeChanger: false,
-          }}
-          onChange={(pg, filters) => {
-            const hasFilter = Object.values(filters).some((f) => f && f.length > 0);
-            if (hasFilter) setPage(1);
-          }}
-          expandable={canOpen ? {
-            expandRowByClick: false,
-            expandedRowRender: (r: any) => {
-              const totalAdv = (Number(r.advanceCash) || 0) + (Number(r.advanceTerminal) || 0) + (Number(r.advanceBank) || 0);
-              return (
-                <Descriptions size="small" bordered column={3} style={{ margin: "8px 0" }}>
-                  <Descriptions.Item label="Адрес регистрации" span={3}>{r.registrationAddress || "—"}</Descriptions.Item>
-                  <Descriptions.Item label="Адрес проживания" span={3}>{r.actualAddress || "—"}</Descriptions.Item>
-                  {r.phones?.length > 0 && (
-                    <Descriptions.Item label="Телефоны" span={3}>
-                      {r.phones.map((p: any) => `${p.countryCode} ${p.number}`).join(", ")}
-                    </Descriptions.Item>
-                  )}
-                  <Descriptions.Item label="Тип продажи">{{ RAFFLE: "Розыгрыш", HOURLY: "Часовка" }[r.saleType as string] || "—"}</Descriptions.Item>
-                  <Descriptions.Item label="Аванс наличные">{Number(r.advanceCash || 0).toLocaleString()}</Descriptions.Item>
-                  <Descriptions.Item label="Аванс терминал">{Number(r.advanceTerminal || 0).toLocaleString()}</Descriptions.Item>
-                  <Descriptions.Item label="Аванс банк">{Number(r.advanceBank || 0).toLocaleString()}</Descriptions.Item>
-                  <Descriptions.Item label="Итого авансов">{totalAdv.toLocaleString()}</Descriptions.Item>
-                  {r.installmentMonths && <Descriptions.Item label="Рассрочка (мес)">{r.installmentMonths}</Descriptions.Item>}
-                  {r.banks?.length > 0 && (
-                    <Descriptions.Item label="Банки" span={3}>{r.banks.map((b: any) => b.bank?.name).join(", ")}</Descriptions.Item>
-                  )}
-                  <Descriptions.Item label="Ведущий">{r.speaker ? `${r.speaker.lastName} ${r.speaker.firstName}` : "—"}</Descriptions.Item>
-                  <Descriptions.Item label="Оформил" span={2}>{r.signedBy ? `${r.signedBy.lastName} ${r.signedBy.firstName}` : "—"}</Descriptions.Item>
-                  {r.presentation?.crew?.length > 0 && (
-                    <Descriptions.Item label="Состав презентации" span={3}>
-                      <Space wrap>
-                        {r.presentation.crew.map((c: any) => (
-                          <Tag key={c.id} color="blue" style={{ margin: 0 }}>
-                            {c.user ? `${c.user.lastName} ${c.user.firstName}` : "—"}
-                            <Text style={{ color: "#add8e6", fontSize: 11, marginLeft: 5 }}>
-                              {TRIP_ROLE_LABELS[c.role] || c.role}
-                            </Text>
-                          </Tag>
-                        ))}
-                      </Space>
-                    </Descriptions.Item>
-                  )}
-                </Descriptions>
-              );
-            },
-          } : undefined}
-        />
+        <ConfigProvider theme={{ components: { Table: { cellFontSizeSM: 12 } } }}>
+          <Table
+            dataSource={filtered}
+            columns={columns}
+            rowKey="id"
+            size="small"
+            scroll={{ x: "max-content" }}
+            pagination={{
+              pageSize: 20,
+              current: page,
+              onChange: (p) => setPage(p),
+              showSizeChanger: false,
+            }}
+            onChange={(pg, filters) => {
+              const hasFilter = Object.values(filters).some((f) => f && f.length > 0);
+              if (hasFilter) setPage(1);
+            }}
+            expandable={canOpen ? {
+              expandRowByClick: false,
+              expandedRowRender: (r: any) => {
+                const totalAdv = (Number(r.advanceCash) || 0) + (Number(r.advanceTerminal) || 0) + (Number(r.advanceBank) || 0);
+                return (
+                  <Descriptions size="small" bordered column={3} style={{ margin: "8px 0" }}>
+                    <Descriptions.Item label="Адрес регистрации" span={3}>{r.registrationAddress || "—"}</Descriptions.Item>
+                    <Descriptions.Item label="Адрес проживания" span={3}>{r.actualAddress || "—"}</Descriptions.Item>
+                    {r.phones?.length > 0 && (
+                      <Descriptions.Item label="Телефоны" span={3}>
+                        {r.phones.map((p: any) => `${p.countryCode} ${p.number}`).join(", ")}
+                      </Descriptions.Item>
+                    )}
+                    <Descriptions.Item label="Тип продажи">{{ RAFFLE: "Розыгрыш", HOURLY: "Часовка" }[r.saleType as string] || "—"}</Descriptions.Item>
+                    <Descriptions.Item label="Аванс наличные">{Number(r.advanceCash || 0).toLocaleString()}</Descriptions.Item>
+                    <Descriptions.Item label="Аванс терминал">{Number(r.advanceTerminal || 0).toLocaleString()}</Descriptions.Item>
+                    <Descriptions.Item label="Аванс банк">{Number(r.advanceBank || 0).toLocaleString()}</Descriptions.Item>
+                    <Descriptions.Item label="Итого авансов">{totalAdv.toLocaleString()}</Descriptions.Item>
+                    {r.installmentMonths && <Descriptions.Item label="Рассрочка (мес)">{r.installmentMonths}</Descriptions.Item>}
+                    {r.banks?.length > 0 && (
+                      <Descriptions.Item label="Банки" span={3}>{r.banks.map((b: any) => b.bank?.name).join(", ")}</Descriptions.Item>
+                    )}
+                    <Descriptions.Item label="Ведущий">{r.speaker ? `${r.speaker.lastName} ${r.speaker.firstName}` : "—"}</Descriptions.Item>
+                    <Descriptions.Item label="Оформил" span={2}>{r.signedBy ? `${r.signedBy.lastName} ${r.signedBy.firstName}` : "—"}</Descriptions.Item>
+                    {r.presentation?.crew?.length > 0 && (
+                      <Descriptions.Item label="Состав презентации" span={3}>
+                        <Space wrap>
+                          {r.presentation.crew.map((c: any) => (
+                            <Tag key={c.id} color="blue" style={{ margin: 0 }}>
+                              {c.user ? `${c.user.lastName} ${c.user.firstName}` : "—"}
+                              <Text style={{ color: "#add8e6", fontSize: 11, marginLeft: 5 }}>
+                                {TRIP_ROLE_LABELS[c.role] || c.role}
+                              </Text>
+                            </Tag>
+                          ))}
+                        </Space>
+                      </Descriptions.Item>
+                    )}
+                  </Descriptions>
+                );
+              },
+            } : undefined}
+          />
+        </ConfigProvider>
       </Spin>
     </div>
   );
