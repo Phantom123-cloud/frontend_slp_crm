@@ -194,7 +194,9 @@ export default function StatsContractsPage() {
   const totalRefundAmount  = (td?.bankStats ?? []).reduce((s: number, b: any) => s + (b.refundAmount ?? 0), 0);
   const totalPartialAmount = (td?.bankStats ?? []).reduce((s: number, b: any) => s + (b.partialRefundAmount ?? 0), 0);
   const totalRefunds       = totalRefundAmount + totalPartialAmount;
-  const avgRealMoney       = (td?.total ?? 0) > 0 ? Math.round((td?.totalRealMoney ?? 0) / td.total) : 0;
+  // Все средние — на состоявшуюся презентацию
+  const perPresentation = (sum?: number) =>
+    (td?.presentationsHeld ?? 0) > 0 ? Math.round((sum ?? 0) / td.presentationsHeld) : 0;
 
   // Строки сводной таблицы
   const summaryRows = [
@@ -204,10 +206,10 @@ export default function StatsContractsPage() {
     { label: "Состоялось презентаций",         value: String(td?.presentationsHeld ?? 0),                  highlight: false },
     { label: "Презентаций с договором",        value: String(td?.presentationsCount ?? 0),                 highlight: false },
     { label: "Оборот до возвратов",            value: fmtFull(td?.turnoverBefore ?? 0),                   highlight: false },
-    { label: "Средний оборот до возвратов",    value: fmtFull((td?.total ?? 0) > 0 ? Math.round((td?.turnoverBefore ?? 0) / td.total) : 0), highlight: false },
+    { label: "Средний оборот / презентацию до возвратов",    value: fmtFull(perPresentation(td?.turnoverBefore)), highlight: false },
     { label: "Оборот после возвратов",         value: fmtFull(td?.turnoverAfter ?? 0),                    highlight: false },
-    { label: "Средний оборот после возвратов", value: fmtFull((td?.total ?? 0) > 0 ? Math.round((td?.turnoverAfter ?? 0) / td.total) : 0),  highlight: false },
-    { label: "Средний оборот от реальных денег", value: fmtFull(avgRealMoney),                              highlight: false },
+    { label: "Средний оборот / презентацию после возвратов", value: fmtFull(perPresentation(td?.turnoverAfter)),  highlight: false },
+    { label: "Реал. деньги / презентацию",                   value: fmtFull(perPresentation(td?.totalRealMoney)), highlight: false },
     { label: "Сумма возвратов (полных)",       value: fmtFull(totalRefundAmount),                           highlight: true  },
     { label: "Количество возвратов (полных)",  value: String(td?.refundsCount ?? 0),                      highlight: true  },
     { label: "Сумма возвратов (частичных)",    value: fmtFull(totalPartialAmount),                          highlight: true  },
@@ -307,9 +309,6 @@ export default function StatsContractsPage() {
                         <Statistic title="Ср. оборот / презентацию (до)" value={fmtFull(data?.avgPerPresentation ?? 0)}
                           prefix={<RiseOutlined style={{ color: "#10b981" }} />}
                           valueStyle={{ color: "#10b981", fontSize: 15 }} />
-                        <div style={{ marginTop: 4, fontSize: 12, color: token.colorTextSecondary }}>
-                          с договором: {fmtFull(data?.avgPerSalesPresentation ?? 0)}
-                        </div>
                       </Card>
                     </Col>
                   </Row>
@@ -344,9 +343,6 @@ export default function StatsContractsPage() {
                         <Statistic title="Ср. оборот / презентацию (после)" value={fmtFull(data?.avgPerPresentationAfter ?? 0)}
                           prefix={<RiseOutlined style={{ color: "#34d399" }} />}
                           valueStyle={{ color: "#34d399", fontSize: 15 }} />
-                        <div style={{ marginTop: 4, fontSize: 12, color: token.colorTextSecondary }}>
-                          с договором: {fmtFull(data?.avgPerSalesPresentationAfter ?? 0)}
-                        </div>
                         {dropPct(data?.avgPerPresentation, data?.avgPerPresentationAfter) !== null && (
                           <div style={{ marginTop: 4, fontSize: 12, color: "#f43f5e" }}>
                             ↓ {dropPct(data?.avgPerPresentation, data?.avgPerPresentationAfter)}% после возвратов
