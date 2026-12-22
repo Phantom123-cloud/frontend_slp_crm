@@ -65,6 +65,10 @@ export default function GuestListsListPage() {
     {
       title: "Дата",
       key: "date",
+      // По умолчанию новые презентации сверху
+      sorter: (a: any, b: any) => String(a.date).localeCompare(String(b.date)),
+      defaultSortOrder: "descend" as const,
+      sortDirections: ["descend", "ascend", "descend"] as ("ascend" | "descend")[],
       ...colSearch((r: any) => dayjs(r.date).format("DD.MM.YYYY")),
       render: (_: any, r: any) => dayjs(r.date).format("DD.MM.YYYY"),
     },
@@ -127,9 +131,9 @@ export default function GuestListsListPage() {
         loading={loading}
         size="small"
         pagination={{ pageSize: 20, current: tablePage, showSizeChanger: false }}
-        onChange={(pg, filters) => {
+        onChange={(pg, filters, _sorter, extra) => {
           const hasFilter = Object.values(filters).some((f) => f && f.length > 0);
-          setTablePage(hasFilter ? 1 : (pg.current ?? 1));
+          setTablePage(extra.action === "sort" || hasFilter ? 1 : (pg.current ?? 1));
         }}
         locale={{ emptyText: "Нет списков гостей" }}
       />
